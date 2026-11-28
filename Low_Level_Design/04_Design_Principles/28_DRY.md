@@ -1,2685 +1,2391 @@
-# DRY (Don’t Repeat Yourself)
+# PHASE 4 — DESIGN PRINCIPLES
 
-# 1. Why DRY Exists — The Real Engineering Reason
+# Topic 1: DRY — Don't Repeat Yourself
 
-Most developers misunderstand DRY.
+You are at the point where the roadmap changes character.
 
-They think:
+In Phase 2, you learned how to **build objects**.
 
-> “If two lines look similar, create a helper function.”
+In Phase 3, you learned how objects **relate to each other**.
 
-That is not DRY.
+Now we start asking a harder question:
 
-Real DRY is:
+> **"How do I prevent a growing system from becoming expensive to change?"**
 
-> “Every piece of knowledge in a system must have one authoritative representation.”
+That is where DRY becomes important.
 
-This principle was born because large software systems became impossible to maintain.
+And I want to make one distinction immediately:
 
----
+> **DRY is not "never write the same code twice."**
 
-# The Real Problem DRY Solves
+That interpretation creates bad abstractions.
 
-Imagine a payment company.
+The real engineering principle is:
 
-Tax calculation logic exists in:
+> **DRY means that every piece of important knowledge or business rule should have a single authoritative representation in the system.**
 
-* Checkout service
-* Invoice service
-* Refund service
-* Reporting service
-* Mobile backend
-* Admin panel
-
-Initially everything works.
-
-Then government changes GST rules.
-
-Now engineering teams must update logic in 12 places.
-
-One team forgets.
-
-Production issues begin:
-
-* wrong invoices
-* incorrect refunds
-* compliance violations
-* customer support escalation
-* financial reconciliation mismatch
-
-This is not a “duplicate code” problem.
-
-This is:
-
-# Duplicate Knowledge
-
-That distinction is critical.
+Code duplication is only one symptom of violating that principle.
 
 ---
 
-# DRY is About Knowledge Duplication
+# 1. Why DRY Exists — In Depth
 
-Two identical-looking code blocks are NOT always duplication.
+## 1.1 The original problem isn't duplicated code
 
-But if business rules are copied across systems:
+Imagine a payment system.
 
-* pricing logic
-* validation rules
-* authorization rules
-* retry strategy
-* shipping rules
+You have this rule:
 
-then system consistency breaks.
+> A payment can be considered successful only when the payment provider returns status `SUCCESS` and the transaction amount matches the expected amount.
+
+Six months later, this rule exists in:
+
+```text
+PaymentController
+PaymentService
+RefundService
+WebhookHandler
+AdminPaymentService
+PaymentReportService
+```
+
+Suppose each implementation looks slightly different.
+
+```php
+if ($response['status'] === 'SUCCESS') {
+    // ...
+}
+```
+
+Elsewhere:
+
+```php
+if ($response['status'] == 'success') {
+    // ...
+}
+```
+
+Elsewhere:
+
+```php
+if ($response['code'] === 200) {
+    // ...
+}
+```
+
+Now the problem isn't merely duplicated code.
+
+The problem is:
+
+> **The business knowledge "what constitutes a successful payment" has multiple sources of truth.**
+
+That is much more dangerous.
 
 ---
 
-# What Happens When Teams Ignore DRY
+# 1.2 Duplication creates change amplification
 
-## 1. Logic Divergence
+This is one of the most important concepts you should remember as a future Principal Engineer.
 
-Different services behave differently.
+Suppose you have:
+
+```text
+Rule A
+ ↓
+5 implementations
+```
+
+A requirement changes.
+
+Instead of changing one place:
+
+```text
+Rule A → Rule B
+```
+
+you have to change:
+
+```text
+Implementation 1
+Implementation 2
+Implementation 3
+Implementation 4
+Implementation 5
+```
+
+And humans are bad at remembering every location.
+
+You eventually get:
+
+```text
+Implementation 1 → Rule B
+Implementation 2 → Rule B
+Implementation 3 → Rule B
+Implementation 4 → Rule A  ❌
+Implementation 5 → Rule B
+```
+
+Now the system behaves differently depending on which code path executes.
+
+This is called **change amplification**.
+
+---
+
+# 1.3 Duplication increases defect probability
+
+Consider:
+
+```text
+10 duplicated locations
+```
+
+A developer changes 9.
+
+One remains unchanged.
+
+You now have a production bug.
+
+This is why duplicated business logic becomes increasingly dangerous as a system grows.
+
+A rough mental model:
+
+```text
+Cost of change
+     ↑
+     │                  /
+     │                /
+     │             /
+     │          /
+     │       /
+     │______/____________
+             duplication
+```
+
+Duplication isn't merely a readability problem.
+
+It affects:
+
+* maintenance
+* testing
+* debugging
+* consistency
+* deployment risk
+* onboarding
+* incident response
+* architectural evolution
+
+---
+
+# 1.4 Large systems suffer from "semantic duplication"
+
+This is more subtle.
+
+Consider:
+
+```php
+if ($order->total > 1000) {
+    // free shipping
+}
+```
+
+and somewhere else:
+
+```php
+if ($cartAmount >= 1000) {
+    // free shipping
+}
+```
+
+The code isn't textually identical.
+
+But it might represent the same business rule.
+
+This is **semantic duplication**.
+
+You need to recognize both:
+
+### Syntactic duplication
+
+Same code:
+
+```php
+$a + $b;
+```
+
+repeated.
+
+### Semantic duplication
+
+Different code representing the same knowledge:
+
+```php
+if ($amount > 1000)
+```
+
+and
+
+```php
+if ($orderTotal >= 1000)
+```
+
+The second is usually much more important.
+
+---
+
+# 1.5 Why teams don't notice duplication
+
+In real companies, duplication usually appears gradually.
+
+Developer A writes:
+
+```text
+ShippingCalculator
+```
+
+Developer B doesn't know it exists.
+
+They write another:
+
+```text
+OrderShippingCalculator
+```
+
+Developer C creates:
+
+```text
+CheckoutShippingService
+```
+
+Developer D copies some logic from B.
+
+Nobody intentionally designed a duplicated architecture.
+
+It emerges because of:
+
+* poor discoverability
+* weak module boundaries
+* deadlines
+* copy-paste development
+* unclear ownership
+* lack of shared domain abstractions
+* organizational team boundaries
+
+This is why Principal Engineers care about **architecture and discoverability**, not merely syntax.
+
+---
+
+# 2. Core Concept — In Depth
+
+# 2.1 The actual definition
+
+A useful engineering definition is:
+
+> **Every piece of knowledge should have one authoritative representation.**
+
+Not:
+
+> "Every line of code must appear once."
+
+That's a huge difference.
+
+---
+
+# 2.2 The most important mental model
+
+Think:
+
+```text
+           BUSINESS KNOWLEDGE
+                  │
+                  ▼
+          ┌──────────────┐
+          │ Single Source│
+          │   of Truth   │
+          └──────────────┘
+                  │
+          ┌───────┼────────┐
+          ▼       ▼        ▼
+       API      Worker    CLI
+```
+
+Instead of:
+
+```text
+Business Rule
+   ├── API version
+   ├── Worker version
+   ├── CLI version
+   ├── Report version
+   └── Admin version
+```
+
+The second architecture creates divergence.
+
+---
+
+# 2.3 DRY is about knowledge, not code
+
+Consider validation.
+
+Bad:
+
+```php
+// Controller
+if (strlen($awb) !== 10) {
+    throw new Exception("Invalid AWB");
+}
+```
+
+Later:
+
+```php
+// Report
+if (strlen($awb) != 10) {
+    // skip
+}
+```
+
+Later:
+
+```php
+// API
+if (strlen($awb) < 8 || strlen($awb) > 10) {
+    // error
+}
+```
+
+You don't have one AWB validation rule anymore.
+
+You have three.
+
+A better design:
+
+```text
+AWB validation rule
+       │
+       ▼
+AwbValidator
+       │
+ ┌─────┼──────┐
+ ▼     ▼      ▼
+API  Report  Import
+```
+
+---
+
+# 2.4 But DRY does NOT mean abstraction immediately
+
+This is where inexperienced developers often damage code.
+
+Suppose you see:
+
+```php
+sendWelcomeEmail();
+```
+
+and:
+
+```php
+sendPasswordResetEmail();
+```
+
+Both contain:
+
+```php
+$mailer->send(...);
+```
+
+A developer says:
+
+> "DRY! Let's create EmailManagerFactoryStrategyProvider."
+
+That's overengineering.
+
+The duplication might be accidental and harmless.
+
+The important question is:
+
+> **Are these two pieces of code expressing the same knowledge and expected to evolve together?**
+
+If yes → abstraction may be appropriate.
+
+If no → duplication may be acceptable.
+
+---
+
+# 2.5 Duplication can be cheaper than abstraction
+
+This is a very Principal Engineer-level tradeoff.
+
+Suppose:
+
+```php
+class UserReport
+{
+    public function formatDate($date)
+    {
+        return date('Y-m-d', strtotime($date));
+    }
+}
+```
+
+And:
+
+```php
+class InvoiceReport
+{
+    public function formatDate($date)
+    {
+        return date('Y-m-d', strtotime($date));
+    }
+}
+```
+
+You might create:
+
+```php
+DateFormatter
+```
+
+But if the behavior is trivial and the two contexts have different future requirements, abstraction may create unnecessary coupling.
+
+You could legitimately keep the duplication.
+
+Remember:
+
+> **DRY reduces duplicated knowledge, not necessarily duplicated characters.**
+
+---
+
+# 2.6 Three levels of duplication
+
+As a system designer, classify duplication.
+
+### Level 1 — Text duplication
+
+```php
+$x + $y;
+```
+
+repeated.
+
+Usually easy to fix.
+
+---
+
+### Level 2 — Algorithm duplication
 
 Example:
 
-* Mobile says shipping is free above ₹999
-* Backend says above ₹1199
+```text
+calculate tax
+calculate tax
+calculate tax
+```
 
-Now customers complain.
+Same algorithm implemented multiple times.
 
----
-
-## 2. Change Amplification
-
-One change requires modifying 20 files.
-
-Engineering velocity collapses.
-
-This is one of the biggest scalability killers in enterprise systems.
+More dangerous.
 
 ---
 
-## 3. Bug Multiplication
-
-One bug replicated everywhere.
-
-Fixing becomes expensive because engineers don’t know all duplicate locations.
-
----
-
-## 4. Cognitive Overload
-
-Developers constantly ask:
-
-* “Which version is correct?”
-* “Where should I update this?”
-* “Why are these implementations different?”
-
-This destroys maintainability.
-
----
-
-## 5. Architecture Rot
-
-Over time systems become:
-
-* inconsistent
-* fragile
-* impossible to refactor
-
-Large legacy monoliths often fail because DRY was ignored for years.
-
----
-
-# Why Principal Engineers Care Deeply About DRY
-
-Junior engineers optimize for:
-
-* “working code”
-
-Senior engineers optimize for:
-
-* maintainability
-
-Principal engineers optimize for:
-
-* system evolution over years
-
-DRY is fundamentally about:
-
-# Controlling change safely at scale
-
-That is the real purpose.
-
----
-
-# 2. Core Concept in Depth
-
-# Formal Meaning
-
-> Every piece of system knowledge should exist in exactly one place.
-
-Notice:
-
-* NOT “every line”
-* NOT “every function”
-* NOT “every syntax pattern”
-
-But:
-
-# every business rule
-
-# Mental Model #1 — Source of Truth
-
-For every rule ask:
-
-> “Where is the single source of truth?”
+### Level 3 — Business-rule duplication
 
 Example:
 
-## Wrong
+```text
+What qualifies as an eligible customer?
+```
 
-Discount logic in:
+implemented differently across:
 
-* frontend
-* backend
-* invoice generator
-* analytics
+```text
+Checkout
+Marketing
+Billing
+Customer Support
+Reports
+```
 
-## Correct
+This is extremely dangerous.
 
-Centralized discount policy engine.
-
----
-
-# Mental Model #2 — Change Cost
-
-Ask:
-
-> “If requirement changes tomorrow, how many places break?”
-
-This is one of the best architecture questions.
-
----
-
-# Mental Model #3 — Knowledge Ownership
-
-A rule should have:
-
-* one owner
-* one implementation
-* one authority
-
----
-
-# DRY Does NOT Mean:
-
-## 1. Over-Abstraction
-
-Huge mistake.
-
-Developers see similarity too early.
-
-Then they create:
-
-* GenericManager
-* BaseProcessor
-* UniversalHandler
-
-Now code becomes unreadable.
-
-This is called:
-
-# Accidental Abstraction
-
-Bad DRY creates worse systems than duplication.
+The highest-value DRY work usually addresses Level 3.
 
 ---
 
 # 3. Real-World Engineering Examples
 
-# Example 1 — E-Commerce Pricing Engine
+## 3.1 E-commerce
 
 Imagine:
 
 ```text
-Amazon-like system
+Product
+Cart
+Order
+Invoice
+Payment
+Refund
 ```
 
-Pricing rules:
+Business rule:
 
-* festival discounts
-* membership discounts
-* coupon discounts
-* seller discounts
-* inventory-based pricing
+```text
+Final price =
+base price
+- discount
++ tax
++ shipping
+```
 
-If every service calculates pricing independently:
+Bad system:
 
-* checkout mismatch
-* invoice mismatch
-* cart mismatch
+```text
+Cart calculates it one way
+Order calculates it another way
+Invoice calculates it another way
+Refund uses another calculation
+```
+
+Example:
+
+```text
+Cart:
+1000 - 100 discount + 18% tax
+
+Invoice:
+1000 - 100 + 18% tax + shipping
+
+Refund:
+1000 + tax
+```
+
+Now financial inconsistencies appear.
+
+A better architecture establishes authoritative concepts:
+
+```text
+Pricing Engine
+     │
+     ├── Cart
+     ├── Order
+     ├── Invoice
+     └── Refund
+```
+
+But notice something important:
+
+The refund may intentionally have different semantics.
+
+So don't blindly reuse the entire pricing engine.
+
+Instead identify the actual shared knowledge.
+
+---
+
+# 3.2 Payment systems
+
+Imagine payment providers:
+
+```text
+Razorpay
+Stripe
+PayPal
+Adyen
+```
+
+Each provider has different APIs.
+
+But your domain may have:
+
+```text
+Payment
+PaymentStatus
+PaymentAmount
+TransactionId
+Refund
+```
+
+Bad architecture:
+
+```text
+StripeController
+RazorpayController
+PayPalController
+```
+
+Each implements:
+
+```text
+validate amount
+create transaction
+save payment
+update status
+send notification
+```
+
+Now the same business workflow is repeated.
+
+A better design:
+
+```text
+PaymentService
+      │
+      ├── StripeAdapter
+      ├── RazorpayAdapter
+      └── PayPalAdapter
+```
+
+The provider-specific implementation remains separate.
+
+The common domain knowledge stays centralized.
+
+This is an important distinction:
+
+> **DRY does not mean forcing different providers into identical implementations.**
+
+---
+
+# 3.3 Distributed systems
+
+Suppose three services need retry logic:
+
+```text
+Order Service
+Payment Service
+Notification Service
+```
+
+All independently implement:
+
+```text
+retry 3 times
+wait 1 second
+wait 2 seconds
+wait 4 seconds
+```
+
+This looks like DRY territory.
+
+But now ask:
+
+> Is retry behavior domain-specific or infrastructure behavior?
+
+Usually:
+
+```text
+Infrastructure
+   ↓
+RetryPolicy
+```
+
+could be shared.
+
+However, blindly sharing it across services may be inappropriate if each service has different failure semantics.
+
+For example:
+
+```text
+Payment retry
+```
+
+may require idempotency.
+
+While:
+
+```text
+Email retry
+```
+
+may have different semantics.
+
+So DRY must be applied with domain boundaries.
+
+---
+
+# 3.4 Framework design
+
+Frameworks heavily depend on avoiding duplicated infrastructure knowledge.
+
+Consider a web framework.
+
+Every controller shouldn't independently implement:
+
+```text
+authentication
+authorization
+logging
+request parsing
+serialization
+exception handling
+```
 
 Instead:
 
 ```text
-PricingEngine
-   -> single pricing policy
+Request
+  ↓
+Middleware
+  ↓
+Controller
+  ↓
+Service
+  ↓
+Repository
 ```
 
-All systems consume it.
+Common infrastructure behavior is centralized.
 
-That is DRY.
+This reduces duplicated infrastructure knowledge.
 
 ---
 
-# Example 2 — Authentication Framework
+# 4. Code Examples
 
-Suppose JWT validation logic exists in:
+We'll use one simple domain:
 
-* API gateway
-* order service
-* payment service
-* notification service
-
-One token rule changes.
-
-Half services fail authentication.
-
-Instead:
-
-```text
-Shared Authentication Middleware
-```
-
-Single authority.
+> Calculate shipping cost.
 
 ---
 
-# Example 3 — Distributed Retry Logic
-
-Bad systems repeat retry logic everywhere:
-
-```text
-try {
-   ...
-} catch (...) {
-   retry
-}
-```
-
-Now retry behavior becomes inconsistent.
-
-Some retry 2 times.
-Some retry 5 times.
-Some retry instantly.
-
-Production chaos.
-
-Correct approach:
-
-```text
-Central Retry Policy
-```
-
----
-
-# Example 4 — Validation Systems
-
-Bad backend systems:
-
-```text
-if email invalid
-if password invalid
-if phone invalid
-```
-
-repeated across:
-
-* controllers
-* services
-* APIs
-* admin tools
-
-Correct:
-
-```text
-Validation Layer
-```
-
-Reusable and centralized.
-
----
-
-# Example 5 — Framework Design
-
-Laravel, Spring, Express middleware.
-
-Why middleware exists?
-
-Because frameworks apply DRY to:
-
-* auth
-* logging
-* validation
-* rate limiting
-
-instead of duplicating logic per controller.
-
----
-
-# 4. Code Examples in Depth
-
-# PHP Example
-
-# BAD DESIGN
+# 4.1 PHP — Bad implementation
 
 ```php
-class OrderService {
+class CheckoutController
+{
+    public function calculateShipping($weight, $distance)
+    {
+        $base = 50;
 
-    public function calculateFinalPrice($price) {
-        return $price - ($price * 0.10);
-    }
-}
+        if ($weight > 5) {
+            $base += ($weight - 5) * 10;
+        }
 
-class InvoiceService {
+        if ($distance > 100) {
+            $base += ($distance - 100) * 2;
+        }
 
-    public function calculateInvoicePrice($price) {
-        return $price - ($price * 0.10);
+        return $base;
     }
 }
 ```
 
----
-
-# Problem
-
-Today discount is 10%.
-
-Tomorrow it becomes:
-
-* premium user specific
-* festival based
-* seller based
-
-Now duplication explodes.
-
----
-
-# GOOD DESIGN
+Later:
 
 ```php
-class DiscountPolicy {
+class OrderService
+{
+    public function calculateShipping($weight, $distance)
+    {
+        $base = 50;
 
-    public function apply(float $price): float {
-        return $price - ($price * 0.10);
-    }
-}
+        if ($weight > 5) {
+            $base += ($weight - 5) * 10;
+        }
 
-class OrderService {
+        if ($distance > 100) {
+            $base += ($distance - 100) * 2;
+        }
 
-    private DiscountPolicy $discountPolicy;
-
-    public function __construct(DiscountPolicy $discountPolicy) {
-        $this->discountPolicy = $discountPolicy;
-    }
-
-    public function calculateFinalPrice(float $price): float {
-        return $this->discountPolicy->apply($price);
-    }
-}
-
-class InvoiceService {
-
-    private DiscountPolicy $discountPolicy;
-
-    public function __construct(DiscountPolicy $discountPolicy) {
-        $this->discountPolicy = $discountPolicy;
-    }
-
-    public function calculateInvoicePrice(float $price): float {
-        return $this->discountPolicy->apply($price);
+        return $base;
     }
 }
 ```
 
+We have duplicated business knowledge.
+
 ---
 
-# Design Decision
+# 4.2 PHP — Refactored
 
-The important thing is NOT helper reuse.
+```php
+class ShippingCalculator
+{
+    public function calculate(float $weight, float $distance): float
+    {
+        $cost = 50;
 
-The important thing is:
+        if ($weight > 5) {
+            $cost += ($weight - 5) * 10;
+        }
+
+        if ($distance > 100) {
+            $cost += ($distance - 100) * 2;
+        }
+
+        return $cost;
+    }
+}
+```
+
+Now:
+
+```php
+class CheckoutController
+{
+    public function __construct(
+        private ShippingCalculator $shippingCalculator
+    ) {}
+
+    public function calculateShipping(float $weight, float $distance): float
+    {
+        return $this->shippingCalculator
+            ->calculate($weight, $distance);
+    }
+}
+```
+
+And:
+
+```php
+class OrderService
+{
+    public function __construct(
+        private ShippingCalculator $shippingCalculator
+    ) {}
+
+    public function calculateShipping(float $weight, float $distance): float
+    {
+        return $this->shippingCalculator
+            ->calculate($weight, $distance);
+    }
+}
+```
+
+The important part isn't the class.
+
+The important part is:
 
 ```text
-Discount knowledge centralized
+Shipping pricing knowledge
+          ↓
+ShippingCalculator
 ```
+
+There is now one authoritative representation.
 
 ---
 
-# C++ Example
+# 4.3 C++
 
-# BAD
+Bad:
 
 ```cpp
-class ShippingService {
+class Checkout {
 public:
-    double calculateTax(double amount) {
-        return amount * 0.18;
-    }
-};
+    double shipping(double weight, double distance) {
+        double cost = 50;
 
-class InvoiceService {
-public:
-    double calculateTax(double amount) {
-        return amount * 0.18;
+        if (weight > 5)
+            cost += (weight - 5) * 10;
+
+        if (distance > 100)
+            cost += (distance - 100) * 2;
+
+        return cost;
     }
 };
 ```
 
----
+Another class duplicates it.
 
-# GOOD
+Better:
 
 ```cpp
-class TaxCalculator {
+class ShippingCalculator {
 public:
-    double calculate(double amount) {
-        return amount * 0.18;
-    }
-};
+    double calculate(double weight, double distance) const {
+        double cost = 50;
 
-class ShippingService {
-private:
-    TaxCalculator& taxCalculator;
+        if (weight > 5)
+            cost += (weight - 5) * 10;
 
-public:
-    ShippingService(TaxCalculator& tc)
-        : taxCalculator(tc) {}
+        if (distance > 100)
+            cost += (distance - 100) * 2;
 
-    double getShippingCost(double amount) {
-        return amount + taxCalculator.calculate(amount);
-    }
-};
-
-class InvoiceService {
-private:
-    TaxCalculator& taxCalculator;
-
-public:
-    InvoiceService(TaxCalculator& tc)
-        : taxCalculator(tc) {}
-
-    double generateInvoice(double amount) {
-        return amount + taxCalculator.calculate(amount);
+        return cost;
     }
 };
 ```
 
+Usage:
+
+```cpp
+class Checkout {
+private:
+    ShippingCalculator calculator;
+
+public:
+    double shipping(double weight, double distance) {
+        return calculator.calculate(weight, distance);
+    }
+};
+```
+
+This creates a clear dependency:
+
+```text
+Checkout
+   |
+   v
+ShippingCalculator
+```
+
+rather than:
+
+```text
+Checkout ----> shipping algorithm
+
+Order -------> shipping algorithm
+
+Invoice -----> shipping algorithm
+```
+
 ---
 
-# Important Engineering Insight
+# 4.4 JavaScript ES6
 
-DRY often leads to:
-
-* shared policy objects
-* shared domain services
-* shared middleware
-* shared utilities
-
-NOT giant inheritance trees.
-
----
-
-# JavaScript ES6 Example
-
-# BAD
+Bad:
 
 ```javascript
-class CartService {
-    calculateDiscount(price) {
-        return price * 0.9;
-    }
-}
+class Checkout {
+    calculateShipping(weight, distance) {
+        let cost = 50;
 
-class CheckoutService {
-    calculateDiscount(price) {
-        return price * 0.9;
+        if (weight > 5) {
+            cost += (weight - 5) * 10;
+        }
+
+        if (distance > 100) {
+            cost += (distance - 100) * 2;
+        }
+
+        return cost;
     }
 }
 ```
 
----
-
-# GOOD
+Refactored:
 
 ```javascript
-class DiscountEngine {
-    apply(price) {
-        return price * 0.9;
-    }
-}
+class ShippingCalculator {
+    calculate(weight, distance) {
+        let cost = 50;
 
-class CartService {
-    constructor(discountEngine) {
-        this.discountEngine = discountEngine;
-    }
+        if (weight > 5) {
+            cost += (weight - 5) * 10;
+        }
 
-    calculate(price) {
-        return this.discountEngine.apply(price);
-    }
-}
+        if (distance > 100) {
+            cost += (distance - 100) * 2;
+        }
 
-class CheckoutService {
-    constructor(discountEngine) {
-        this.discountEngine = discountEngine;
-    }
-
-    calculate(price) {
-        return this.discountEngine.apply(price);
+        return cost;
     }
 }
 ```
+
+Then:
+
+```javascript
+class Checkout {
+    constructor(shippingCalculator) {
+        this.shippingCalculator = shippingCalculator;
+    }
+
+    calculateShipping(weight, distance) {
+        return this.shippingCalculator.calculate(
+            weight,
+            distance
+        );
+    }
+}
+```
+
+Composition is doing the important work here.
 
 ---
 
 # 5. Bad Design vs Good Design
 
-# Real Production Failure Scenario
+Consider this production scenario.
 
-Suppose ride pricing logic exists in:
+You have:
 
-* rider app
-* driver app
-* backend
-* invoice system
+```text
+CustomerController
+OrderController
+InvoiceController
+RefundController
+```
 
-Now surge pricing changes.
+All need customer eligibility.
 
-One service deploys late.
+---
+
+## Bad
+
+```php
+class CustomerController
+{
+    public function isEligible($customer)
+    {
+        return $customer->status === 'active'
+            && $customer->balance < 1000;
+    }
+}
+```
+
+Then:
+
+```php
+class OrderController
+{
+    public function isEligible($customer)
+    {
+        return $customer->status === 'active'
+            && $customer->balance <= 1000;
+    }
+}
+```
+
+Notice:
+
+```text
+< 1000
+<= 1000
+```
+
+A one-character difference.
+
+That's how production bugs happen.
+
+---
+
+# 5.1 Refactored
+
+```php
+class CustomerEligibilityService
+{
+    public function isEligible(Customer $customer): bool
+    {
+        return $customer->status === 'active'
+            && $customer->balance < 1000;
+    }
+}
+```
+
+Then:
+
+```php
+class OrderService
+{
+    public function __construct(
+        private CustomerEligibilityService $eligibility
+    ) {}
+
+    public function canPlaceOrder(Customer $customer): bool
+    {
+        return $this->eligibility->isEligible($customer);
+    }
+}
+```
 
 Now:
 
-* rider charged ₹450
-* driver receives ₹380
-* invoice says ₹410
-
-Financial inconsistency.
-
-This becomes a reconciliation nightmare.
-
----
-
-# BAD DESIGN
-
 ```text
-Every component owns pricing logic
+CustomerEligibilityService
+           ↑
+     ┌─────┼─────┐
+     │     │     │
+ Order Invoice Refund
 ```
 
-This violates:
-
-* DRY
-* Single Source of Truth
-
 ---
 
-# GOOD DESIGN
+# 5.2 But there is another problem
+
+Suppose invoice eligibility isn't actually the same rule.
+
+If invoice requires:
 
 ```text
-PricingService
-   -> authoritative fare calculation
+active customer
+AND
+balance < 5000
 ```
 
-All consumers depend on it.
+then forcing:
+
+```php
+$eligibility->isEligible()
+```
+
+into invoice code is wrong.
+
+You would be creating **false DRYness**.
+
+This is extremely important.
+
+> **Two rules that look similar are not necessarily the same rule.**
 
 ---
 
-# Why This Scales Better
+# 6. DRY and OOP
 
-Now pricing evolves safely:
-
-* peak pricing
-* traffic pricing
-* weather pricing
-* ML pricing
-
-without duplication explosion.
+DRY works extremely well with OOP, but it isn't an OOP principle itself.
 
 ---
 
-# 6. Relationship with Other Concepts
+## Encapsulation
 
-# DRY + OOP
+DRY encourages putting knowledge inside the object that owns it.
 
-OOP helps DRY through:
+Instead of:
 
-* encapsulation
-* abstraction
-* composition
+```php
+if ($order->status === 'paid') {
+```
+
+everywhere, perhaps:
+
+```php
+$order->isPaid();
+```
+
+Now payment-state knowledge belongs to `Order`.
+
+---
+
+## Abstraction
+
+Abstraction allows shared concepts to have one representation.
 
 Example:
 
-```text
-TaxCalculator object
+```php
+interface PaymentGateway
+{
+    public function charge(Money $amount): PaymentResult;
+}
 ```
 
-encapsulates tax knowledge.
+The domain doesn't need to duplicate provider-specific concepts.
 
 ---
 
-# DRY + SOLID
+## Composition
 
-## SRP (Single Responsibility)
+Composition is often one of the best tools for DRY.
 
-A class owning one responsibility naturally reduces duplication.
+```text
+OrderService
+    |
+    +--> PricingService
+    |
+    +--> TaxCalculator
+    |
+    +--> ShippingCalculator
+```
+
+Instead of duplicating these algorithms inside `OrderService`.
+
+---
+
+# 7. DRY and SOLID
+
+DRY has strong relationships with SOLID.
+
+## SRP
+
+If the same business rule is duplicated across many classes, responsibilities are probably scattered.
+
+DRY can help identify misplaced responsibility.
 
 ---
 
 ## OCP
 
-Centralized policies become extendable.
+Suppose:
+
+```php
+if ($provider === 'stripe') {
+    ...
+}
+
+if ($provider === 'paypal') {
+    ...
+}
+
+if ($provider === 'razorpay') {
+    ...
+}
+```
+
+repeated everywhere.
+
+A proper abstraction can eliminate repeated provider-selection knowledge.
 
 ---
 
 ## DIP
 
-Services depend on abstractions instead of duplicating implementations.
+Instead of every class constructing:
+
+```php
+new StripeClient();
+```
+
+you can depend on:
+
+```php
+PaymentGateway
+```
+
+This centralizes provider abstraction.
 
 ---
 
-# DRY + Design Patterns
+# 8. DRY and Design Patterns
 
-## Strategy Pattern
+DRY frequently leads you toward patterns.
 
-Centralizes interchangeable logic.
+For example:
+
+### Strategy
+
+Different algorithms share a common abstraction.
+
+```text
+ShippingStrategy
+ ├── AirShipping
+ ├── GroundShipping
+ └── ExpressShipping
+```
+
+### Factory
+
+Centralizes object creation knowledge.
+
+### Adapter
+
+Prevents provider-specific translation logic from being duplicated throughout the application.
+
+### Template Method
+
+Centralizes common workflow while allowing controlled variation.
+
+### Decorator
+
+Avoids duplicating combinations of behavior.
+
+But remember:
+
+> **Don't introduce a design pattern merely because you found duplication.**
+
+First understand the actual variation.
+
+---
+
+# 9. Common DRY Mistakes
+
+## Mistake 1 — "Never repeat code"
+
+This creates terrible abstractions.
 
 Example:
 
-```text
-PaymentStrategy
-PricingStrategy
-DiscountStrategy
+```php
+class Utils
+{
+    public function doEverything(...)
+    {
+    }
+}
 ```
 
----
+You have technically reduced duplication.
 
-## Factory Pattern
-
-Avoids repeated object creation logic.
+But coupling exploded.
 
 ---
 
-## Template Method
+# Mistake 2 — Premature abstraction
 
-Avoids algorithm duplication.
+You see:
 
----
-
-## Decorator
-
-Avoids feature duplication.
-
----
-
-# 7. Common Mistakes Engineers Make
-
-# Mistake 1 — Premature Abstraction
-
-Seeing two similar functions and instantly merging them.
-
-Bad example:
-
-```text
-BaseManager
-UniversalProcessor
-AbstractGenericHandler
+```php
+sendEmail()
 ```
 
-Now everything becomes coupled.
+twice.
 
----
-
-# Mistake 2 — Confusing Coincidental Similarity
-
-Two code blocks look same TODAY.
-
-But business meaning differs.
-
-Example:
+Immediately create:
 
 ```text
-calculateEmployeeBonus()
-calculateFestivalDiscount()
+EmailManagerFactoryProviderStrategy
 ```
 
-Same math.
-Different domain meaning.
-
-Do NOT merge them.
+That's unnecessary.
 
 ---
 
-# Mistake 3 — Giant Utility Classes
+# Mistake 3 — Generic utility classes
+
+The infamous:
 
 ```text
 Utils.php
-CommonHelper.cpp
-GlobalFunctions.js
+Helper.php
+Common.php
+Functions.php
+Manager.php
 ```
 
-These become garbage containers.
-
-No ownership.
-No cohesion.
-
----
-
-# Mistake 4 — DRY Across Wrong Boundaries
-
-Distributed systems sometimes intentionally duplicate logic.
+These become dumping grounds.
 
 Example:
 
-Frontend validation + backend validation.
+```php
+class Utils
+{
+    public static function formatDate() {}
 
-This is acceptable because:
+    public static function calculateTax() {}
 
-* security boundary
-* latency optimization
+    public static function sendEmail() {}
 
-Context matters.
+    public static function validateUser() {}
 
----
+    public static function generateInvoice() {}
+}
+```
 
-# Mistake 5 — Shared Libraries Everywhere
+This is not good DRY.
 
-Over-centralization creates:
-
-* tight coupling
-* deployment bottlenecks
-* version conflicts
-
-Sometimes duplication is cheaper.
-
-Principal engineers know:
-
-# DRY is about balancing change cost
-
-not eliminating every duplicate.
+It's poor cohesion.
 
 ---
 
-# 8. Real System Case Study — Payment Gateway
+# Mistake 4 — Sharing everything
 
-# Problem
-
-A payment gateway supports:
-
-* cards
-* UPI
-* wallets
-* net banking
-
-Fraud detection logic duplicated across flows.
-
----
-
-# What Happens
-
-Each team adds fraud rules separately.
-
-Eventually:
-
-* UPI blocks transaction
-* wallet allows same fraud
-* card service behaves differently
-
-This creates security holes.
-
----
-
-# Correct Architecture
+Imagine:
 
 ```text
-FraudDetectionEngine
-    -> centralized fraud rules
-```
-
-All payment methods call same engine.
-
----
-
-# Benefits
-
-## Consistency
-
-All payment methods behave uniformly.
-
----
-
-## Easier Evolution
-
-Adding ML fraud scoring happens once.
-
----
-
-## Better Observability
-
-Single fraud engine logs everything centrally.
-
----
-
-## Easier Compliance
-
-Auditable rule management.
-
----
-
-# Real Principal-Level Insight
-
-At scale:
-
-# DRY improves operational reliability
-
-not just code cleanliness.
-
----
-
-# 9. Practical Refactoring Exercise
-
-# MESSY CODE
-
-```php
-class UserController {
-
-    public function create($email) {
-
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            throw new Exception("Invalid email");
-        }
-
-        // create user
-    }
-}
-
-class AdminController {
-
-    public function createAdmin($email) {
-
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            throw new Exception("Invalid email");
-        }
-
-        // create admin
-    }
-}
-```
-
----
-
-# Problems
-
-## Duplicate validation logic
-
----
-
-## Validation rule change risk
-
----
-
-## Inconsistent future behavior
-
----
-
-# REFACTORED DESIGN
-
-```php
-class EmailValidator {
-
-    public function validate(string $email): void {
-
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            throw new Exception("Invalid email");
-        }
-    }
-}
-
-class UserController {
-
-    private EmailValidator $validator;
-
-    public function __construct(EmailValidator $validator) {
-        $this->validator = $validator;
-    }
-
-    public function create($email) {
-
-        $this->validator->validate($email);
-
-        // create user
-    }
-}
-
-class AdminController {
-
-    private EmailValidator $validator;
-
-    public function __construct(EmailValidator $validator) {
-        $this->validator = $validator;
-    }
-
-    public function createAdmin($email) {
-
-        $this->validator->validate($email);
-
-        // create admin
-    }
-}
-```
-
----
-
-# Important Insight
-
-This is NOT about reducing lines.
-
-This is about:
-
-```text
-centralizing validation knowledge
-```
-
----
-
-# 10. Principal Engineer Thinking About DRY
-
-When reviewing systems ask:
-
-# Question 1
-
-> “What knowledge is duplicated?”
-
----
-
-# Question 2
-
-> “What changes frequently?”
-
-Those are best DRY candidates.
-
----
-
-# Question 3
-
-> “Where is the source of truth?”
-
----
-
-# Question 4
-
-> “Will abstraction reduce or increase complexity?”
-
-Critical question.
-
----
-
-# Question 5
-
-> “What is the blast radius of change?”
-
-This is advanced engineering thinking.
-
----
-
-# 11. Problem for You to Solve
-
-# SYSTEM DESIGN PROBLEM
-
-You are building an E-Commerce platform.
-
-Currently:
-
-* CartService calculates discounts
-* CheckoutService calculates discounts
-* InvoiceService calculates discounts
-* RefundService calculates discounts
-
-Each has copied logic.
-
-Now business introduces:
-
-* festival discounts
-* membership discounts
-* seller-specific discounts
-* coupon stacking rules
-
----
-
-# Your Task
-
-Design a DRY architecture for this system.
-
-Answer these:
-
-1. What classes/services will you create?
-2. Where will discount knowledge live?
-3. How will future discount rules be added?
-4. How will you avoid tight coupling?
-5. Which SOLID principles will help?
-6. Would you use inheritance or composition?
-7. How would this work in distributed systems?
-
----
-
-# IMPORTANT
-
-Do NOT give a shallow answer.
-
-Think like:
-
-* scalability
-* maintainability
-* extensibility
-* ownership
-* deployment evolution
-
-Reply with your design.
-
-I will review it like a Principal Engineer reviewing a real production architecture.
-
----
-
-#### My Sample Answer
-
-```php
-interface DiscountService {
-    public function calculateDiscount($amount);
-}
-
-class FestivalDiscountService implements DiscountService {
-    public function calculateDiscount($amount) {
-        return $amount * 0.1;
-    }
-}
-
-class MembershipDiscountService implements DiscountService {
-    public function calculateDiscount($amount) {
-        return $amount * 0.2;
-    }
-}
-
-class SellerSpecificDiscountService implements DiscountService {
-    public function calculateDiscount($amount) {
-        return $amount * 0.3;
-    }
-}
-
-class CouponStackingDiscountService implements DiscountService {
-    public function calculateDiscount($amount) {
-        return $amount * 0.4;
-    }
-}
-
-Class DiscountCalculator {
-
-    private $discountServices = [];
-
-    public function addDiscountService(DiscountService $discountService) {
-        $this->discountServices[] = $discountService;
-    }
-
-    public function calculateTotalDiscount($amount) {
-        $totalDiscount = 0;
-        foreach($this->discountServices as $discountService) {
-            $totalDiscount += $discountService->calculateDiscount($amount);
-        }
-        return $totalDiscount;
-    }
-}
-
-
-class CartService {
-    private $discountCalculator;
-    public function __construct(DiscountCalculator $discountCalculator) {
-        $this->discountCalculator = $discountCalculator;
-    }
-    public function calculateTotalDiscount($amount) {
-        return $this->discountCalculator->calculateTotalDiscount($amount);
-    }
-}
-
-class CheckoutService {
-    private $discountCalculator;
-    public function __construct(DiscountCalculator $discountCalculator) {
-        $this->discountCalculator = $discountCalculator;
-    }
-    public function calculateTotalDiscount($amount) {
-        return $this->discountCalculator->calculateTotalDiscount($amount);
-    }
-}
-
-class InvoiceService {
-    private $discountCalculator;
-    public function __construct(DiscountCalculator $discountCalculator) {
-        $this->discountCalculator = $discountCalculator;
-    }
-    public function calculateTotalDiscount($amount) {
-        return $this->discountCalculator->calculateTotalDiscount($amount);
-    }
-}
-
-class RefundService {
-    private $discountCalculator;
-    public function __construct(DiscountCalculator $discountCalculator) {
-        $this->discountCalculator = $discountCalculator;
-    }
-    public function calculateTotalDiscount($amount) {
-        return $this->discountCalculator->calculateTotalDiscount($amount);
-    }
-}
-
-
-DiscountCalculator $discountCalculator = new DiscountCalculator();
-$discountCalculator->addDiscountService(new FestivalDiscountService());
-$discountCalculator->addDiscountService(new MembershipDiscountService());
-$discountCalculator->addDiscountService(new SellerSpecificDiscountService());
-$discountCalculator->addDiscountService(new CouponStackingDiscountService());
-
-$cartService = new CartService($discountCalculator);
-$checkoutService = new CheckoutService($discountCalculator);
-$invoiceService = new InvoiceService($discountCalculator);
-$refundService = new RefundService($discountCalculator);
-
-$cartService->calculateTotalDiscount(100);
-$checkoutService->calculateTotalDiscount(100);
-$invoiceService->calculateTotalDiscount(100);
-$refundService->calculateTotalDiscount(100);
-```
-
---- 
-
-Your direction is correct.
-
-You understood the most important DRY idea:
-
-> discount logic should not live independently inside Cart, Checkout, Invoice, Refund.
-
-That is the correct architectural instinct.
-
-Now I’ll review this like a Principal Engineer reviewing production-grade architecture.
-
----
-
-# What You Did Correctly
-
-# 1. Centralized Discount Knowledge ✅
-
-This is the biggest success in your design.
-
-You moved discount calculation responsibility into:
-
-```php
-DiscountCalculator
-```
-
-instead of:
-
-```text
-CartService
-CheckoutService
+CustomerService
+OrderService
 InvoiceService
-RefundService
+PaymentService
 ```
 
-This is true DRY.
-
-You avoided:
-
-* logic divergence
-* duplicate business rules
-* inconsistent pricing
-
-Excellent.
-
----
-
-# 2. Used Polymorphism Correctly ✅
-
-This is very important.
-
-```php
-interface DiscountService
-```
-
-allows extensibility.
-
-Now new discounts can be added without modifying existing services.
-
-This follows:
-
-# Open Closed Principle (OCP)
-
-Good engineering direction.
-
----
-
-# 3. Composition Over Inheritance ✅
-
-Very important architectural decision.
-
-You used:
-
-```php
-DiscountCalculator HAS discount services
-```
-
-instead of:
+You create one giant:
 
 ```text
-BaseDiscount
-AdvancedDiscount
-MegaDiscount
+BusinessService
 ```
 
-This is much better.
+because everything shares something.
 
-Inheritance would become rigid very quickly.
+Now every module depends on it.
 
----
-
-# 4. Service Isolation ✅
-
-Each discount type has its own responsibility.
-
-Good cohesion.
+You've reduced duplication while increasing coupling.
 
 ---
 
-# But Now Let's Go Deep
+# Mistake 5 — Copy-paste inheritance
 
-Your design is good for:
+A developer sees:
+
+```php
+class DHLService
+```
+
+and creates:
+
+```php
+class FedExService extends DHLService
+```
+
+just to reuse code.
+
+That's dangerous.
+
+DHL and FedEx may have different domain semantics.
+
+Reuse should not determine inheritance.
+
+---
+
+# Mistake 6 — DRYing unrelated domains
+
+This is particularly dangerous in large organizations.
+
+Suppose:
 
 ```text
-LLD beginner/intermediate level
+Customer billing address
+Warehouse address
+Shipping address
 ```
 
-Now let’s evolve it toward:
+All contain:
 
-# production-grade architecture
+```text
+street
+city
+state
+country
+pincode
+```
 
-because real systems become much harder.
+You might create:
+
+```php
+class Address
+```
+
+But are they actually the same domain concept?
+
+Maybe not.
+
+Their validation and lifecycle may diverge.
+
+Structural similarity ≠ domain identity.
 
 ---
 
-# Critical Production Problems in Your Current Design
+# 10. Real System Case Study — Payment Gateway
 
-# Problem 1 — Discounts Are Blind
+Let's design a simplified payment architecture.
 
-Your interface:
+Requirements:
 
-```php
-calculateDiscount($amount)
+```text
+Create payment
+Check payment status
+Refund payment
+Receive webhook
+Support multiple providers
 ```
 
-is too weak.
+Providers:
 
-Real discounts depend on:
-
-* user type
-* seller
-* product category
-* geography
-* coupon
-* cart items
-* time
-* inventory
-* campaign
-* payment method
-
-Your current design cannot support this.
+```text
+Razorpay
+Stripe
+PayPal
+```
 
 ---
 
-# Principal-Level Insight
+## Bad architecture
 
-In real systems:
+```text
+PaymentController
+    |
+    +-- Razorpay code
+    +-- Stripe code
+    +-- PayPal code
+```
 
-# discounts are contextual policies
+Then:
 
-NOT simple arithmetic functions.
+```text
+WebhookController
+    |
+    +-- Razorpay code
+    +-- Stripe code
+    +-- PayPal code
+```
+
+And:
+
+```text
+RefundController
+    |
+    +-- Razorpay code
+    +-- Stripe code
+    +-- PayPal code
+```
+
+Now provider knowledge is duplicated everywhere.
 
 ---
 
-# Better Design
+# 10.1 Better architecture
 
-Create:
-
-```php
-DiscountContext
+```text
+                  PaymentService
+                       |
+              PaymentGateway
+          _________/    |    \_________
+         /              |              \
+    Razorpay          Stripe          PayPal
+     Adapter           Adapter         Adapter
 ```
 
-Example:
+The application knows:
 
 ```php
-class DiscountContext {
-    public User $user;
-    public Cart $cart;
-    public Seller $seller;
-    public ?Coupon $coupon;
-    public DateTime $purchaseTime;
+interface PaymentGateway
+{
+    public function charge(Money $amount): PaymentResult;
+
+    public function refund(string $transactionId): RefundResult;
+
+    public function getStatus(string $transactionId): PaymentStatus;
 }
 ```
 
-Now:
-
-```php
-interface DiscountPolicy {
-    public function apply(DiscountContext $context): DiscountResult;
-}
-```
-
-This is much more scalable.
+Provider-specific knowledge stays inside adapters.
 
 ---
 
-# Problem 2 — Your Discounts Stack Incorrectly
-
-Currently:
-
-```php
-$totalDiscount += ...
-```
-
-This is dangerous.
-
-Real systems have rules like:
-
-* coupons cannot combine
-* max discount ₹500
-* seller discount applies before coupon
-* membership applies after tax
-* some discounts mutually exclusive
-
-Your architecture currently cannot model:
-
-# discount orchestration rules
-
-This is a massive real-world problem.
-
----
-
-# Real Production Example
-
-Amazon/Uber/Zomato pricing engines are extremely complicated because:
-
-# order of rule execution matters
-
----
-
-# Better Design
+# 10.2 Webhook handling
 
 Instead of:
 
 ```php
-DiscountCalculator
-```
+if ($provider === 'razorpay') {
+    // parse
+}
 
-Think:
-
-# DiscountEngine
-
-which contains:
-
-* rule evaluation
-* prioritization
-* stacking policy
-* eligibility validation
-* conflict resolution
-
----
-
-# Example
-
-```php
-interface DiscountPolicy {
-    public function isApplicable(DiscountContext $context): bool;
-
-    public function apply(DiscountContext $context): DiscountResult;
-
-    public function priority(): int;
+if ($provider === 'stripe') {
+    // parse
 }
 ```
 
-Now engine can:
-
-```php
-sort by priority
-validate conflicts
-apply sequentially
-```
-
-That is production-level design.
-
----
-
-# Problem 3 — Missing Domain Modeling
-
-Your services:
-
-```php
-FestivalDiscountService
-MembershipDiscountService
-```
-
-are still too implementation-oriented.
-
-Real systems model:
-
-# business capabilities
-
-not calculation functions.
-
-Better naming:
+everywhere:
 
 ```text
-FestivalCampaignPolicy
-MembershipPricingPolicy
-SellerPromotionPolicy
-CouponPolicy
+WebhookController
+       ↓
+WebhookRouter
+       ↓
+ProviderAdapter
+       ↓
+Normalized PaymentEvent
+       ↓
+PaymentService
 ```
 
-This matters at scale because naming shapes architecture thinking.
-
----
-
-# Problem 4 — No Ownership Boundary
-
-Right now:
+Now the rest of the application operates on:
 
 ```php
-DiscountCalculator
+PaymentEvent
 ```
 
-directly manages policy registration.
+rather than provider-specific payloads.
 
-In large systems this becomes problematic.
+That's a much more powerful form of DRY:
 
-Because:
-
-* marketing team adds rules
-* campaigns change dynamically
-* A/B testing exists
-* feature flags exist
-
-Hardcoded registration becomes impossible.
+> **The domain has one representation of the knowledge it owns.**
 
 ---
 
-# Real Architecture
+# 10.3 Important Principal Engineer observation
 
-Usually:
+Notice what we did **not** centralize.
+
+We did not create:
 
 ```text
-DiscountPolicyRepository
-CampaignService
-RuleEngine
-FeatureFlagService
+UniversalPaymentProvider
 ```
 
-provide rules dynamically.
+containing:
 
----
+```php
+if Stripe...
+if Razorpay...
+if PayPal...
+```
 
-# Problem 5 — No Auditability
+That would simply move duplication into another giant abstraction.
 
-In real payment/e-commerce systems:
-
-you MUST explain:
+Instead:
 
 ```text
-Why user got this discount?
+Common domain contract
++
+provider-specific implementation
 ```
 
-Your current design returns:
-
-```php
-float
-```
-
-Not enough.
+This is the balance you want.
 
 ---
 
-# Better
+# 11. Practical Refactoring Exercise
+
+Let's take realistic messy PHP.
 
 ```php
-class DiscountResult {
-    public float $amount;
-    public string $reason;
-    public string $discountCode;
+class OrderController
+{
+    public function createOrder($customer, $items)
+    {
+        $total = 0;
+
+        foreach ($items as $item) {
+            $price = $item['price'] * $item['qty'];
+
+            if ($item['discount'] > 0) {
+                $price -= $item['discount'];
+            }
+
+            $total += $price;
+        }
+
+        $tax = $total * 0.18;
+
+        $shipping = 0;
+
+        if ($total < 1000) {
+            $shipping = 100;
+        }
+
+        return $total + $tax + $shipping;
+    }
 }
 ```
 
-Now invoices and analytics become possible.
-
----
-
-# Problem 6 — Shared Logic vs Shared State
-
-Right now you share:
+Now another class:
 
 ```php
-DiscountCalculator
-```
+class InvoiceService
+{
+    public function generateInvoice($items)
+    {
+        $total = 0;
 
-object.
+        foreach ($items as $item) {
+            $price = $item['price'] * $item['qty'];
 
-Fine.
+            if ($item['discount'] > 0) {
+                $price -= $item['discount'];
+            }
 
-But in distributed systems:
+            $total += $price;
+        }
 
-* cart service
-* checkout service
-* invoice service
+        $tax = $total * 0.18;
 
-may be separate microservices.
+        $shipping = 0;
 
-Now sharing PHP objects is impossible.
+        if ($total < 1000) {
+            $shipping = 100;
+        }
 
----
-
-# Real Distributed Architecture
-
-You need:
-
-# Central Pricing Service
-
-Example:
-
-```text
-Pricing Service
-   -> calculates authoritative pricing
-```
-
-All services call it.
-
-This avoids:
-
-* pricing mismatch
-* invoice mismatch
-* refund mismatch
-
-This is where DRY becomes architectural.
-
----
-
-# HUGE Principal Engineer Insight
-
-At scale:
-
-# DRY evolves from code-level reuse to domain-level consistency.
-
-This is the evolution many engineers never understand.
-
----
-
-# What You Did Well With SOLID
-
-# SRP ✅
-
-Each policy has one responsibility.
-
----
-
-# OCP ✅
-
-New policies added without modifying existing ones.
-
----
-
-# DIP ✅
-
-Services depend on abstraction.
-
-Good.
-
----
-
-# What Still Needs Improvement
-
-# ISP
-
-Your interface is too narrow.
-
----
-
-# LSP
-
-Potential future issue.
-
-Suppose:
-
-```php
-CouponStackingDiscountService
-```
-
-needs cart-level data.
-
-Now interface breaks.
-
-This means abstraction is not yet stable.
-
----
-
-# Better Interface
-
-```php
-interface DiscountPolicy {
-    public function apply(
-        DiscountContext $context
-    ): DiscountResult;
+        return $total + $tax + $shipping;
+    }
 }
 ```
 
-Now abstraction survives growth.
-
----
-
-# Important Distributed System Discussion
-
-You answered only LLD-level DRY.
-
-But Principal Engineers think about:
-
-# organizational scalability
-
-Imagine:
-
-* Cart team
-* Checkout team
-* Payments team
-* Marketing promotions team
-
-all independently deploying.
-
-Now duplicated pricing logic becomes catastrophic.
-
----
-
-# Real Production Failure
-
-Suppose:
+There are at least three duplicated business rules:
 
 ```text
-Cart total = ₹900
-Checkout total = ₹940
-Invoice total = ₹920
-Refund total = ₹870
-```
-
-This creates:
-
-* finance reconciliation failure
-* customer distrust
-* support escalation
-* accounting mismatch
-
----
-
-# Therefore:
-
-Real systems establish:
-
-# authoritative pricing ownership
-
-Usually:
-
-```text
-Pricing Domain Team
-```
-
-This is DRY at organization scale.
-
----
-
-# Final Evaluation
-
-# Your Current Level
-
-You already understand:
-
-✅ DRY basics
-✅ Polymorphic extensibility
-✅ Composition
-✅ Shared business logic
-
-That is good.
-
----
-
-# To Reach Senior/Principal Level
-
-You now need to think about:
-
-* rule orchestration
-* policy conflicts
-* contextual business rules
-* distributed consistency
-* auditability
-* ownership boundaries
-* runtime extensibility
-* domain-driven design
-
-That is the next evolution.
-
----
-
-# Your Next Challenge (Much Harder)
-
-Design a production-grade:
-
-# Pricing Engine
-
-Requirements:
-
-* multiple discount types
-* discount priority
-* mutually exclusive discounts
-* max discount cap
-* dynamic campaigns from DB
-* coupon eligibility
-* region-specific pricing
-* A/B testing support
-* audit logs
-* explainable pricing
-* distributed microservice support
-* idempotent recalculation
-
----
-
-# Your Task
-
-Design:
-
-1. Core classes/interfaces
-2. Policy execution flow
-3. Conflict resolution
-4. How pricing becomes source of truth
-5. How other services consume pricing
-6. How audit history works
-7. How extensibility works
-8. What patterns you would use
-9. How caching would work
-10. How versioning of pricing rules would work
-
----
-
-# DRY — Interview Thinking, Architecture Thinking, and Senior Engineer Maturity
-
-You now understand:
-
-* code-level DRY
-* business-level DRY
-* distributed-system DRY
-* organizational DRY
-
-Now we move into:
-
-# Engineering maturity with DRY
-
-This is where engineers separate into:
-
-* coders
-* software engineers
-* system designers
-* architects
-* principal engineers
-
----
-
-# 15. DRY in LLD Interviews
-
-Most candidates fail DRY discussions because they give:
-
-```text
-“I created a utility class.”
-```
-
-That is weak.
-
-Interviewers actually evaluate:
-
-* system evolution thinking
-* ownership clarity
-* change management
-* extensibility
-* abstraction maturity
-
----
-
-# Weak Candidate Thinking
-
-```text
-“I reduced duplicate code.”
+1. Item pricing
+2. Tax calculation
+3. Shipping calculation
 ```
 
 ---
 
-# Strong Candidate Thinking
+# 11.1 Refactoring step 1 — identify knowledge
+
+Don't immediately extract methods.
+
+First classify:
 
 ```text
-“I centralized pricing policy because
-pricing consistency is business critical
-and multiple services depend on it.”
+Item price
+    ↓
+Pricing knowledge
+
+Tax
+    ↓
+Tax knowledge
+
+Shipping
+    ↓
+Shipping knowledge
 ```
 
-That sounds like a system designer.
+This is a Principal Engineer habit.
+
+Before writing classes:
+
+> **Identify the knowledge boundaries.**
 
 ---
 
-# Interviewers Secretly Check
-
-# 1. Can you identify volatile logic?
-
-Volatile = changes frequently.
-
-Examples:
-
-* pricing
-* discounts
-* fraud rules
-* tax rules
-* permissions
-
-These are DRY-sensitive areas.
-
----
-
-# 2. Can you distinguish:
-
-```text
-shared behavior
-vs
-coincidental similarity
-```
-
-This is a huge signal.
-
----
-
-# 3. Can you avoid over-engineering?
-
-Senior engineers know:
-
-# over-DRY can destroy maintainability.
-
----
-
-# 4. Can you think about change safely?
-
-This is the real purpose of DRY.
-
----
-
-# 16. Advanced DRY Refactoring Strategy
-
-Real systems are messy.
-
-You rarely design clean systems from scratch.
-
-Most work is:
-
-# refactoring legacy systems
-
----
-
-# The Wrong Refactoring Approach
-
-Junior engineers often:
-
-* create giant abstractions
-* aggressively merge classes
-* centralize everything
-
-Result:
-
-* impossible debugging
-* tight coupling
-* abstraction leaks
-
----
-
-# Better Refactoring Process
-
-# Step 1 — Identify Knowledge Duplication
-
-Ask:
-
-> “What business rule exists in multiple places?”
-
----
-
-# Step 2 — Analyze Change Frequency
-
-Does this logic evolve frequently?
-
-If yes → high DRY value.
-
----
-
-# Step 3 — Analyze Ownership
-
-Who owns this rule?
-
-* finance?
-* pricing?
-* authentication?
-* compliance?
-
----
-
-# Step 4 — Extract Stable Abstraction
-
-Stable abstractions survive future changes.
-
-Unstable abstractions create technical debt.
-
----
-
-# Step 5 — Introduce Contract
-
-Usually:
-
-* interface
-* policy
-* service
-* middleware
-* domain object
-
----
-
-# Step 6 — Migrate Incrementally
-
-Never refactor entire enterprise systems at once.
-
-Principal engineers avoid:
-
-# big-bang rewrites
-
----
-
-# 17. DRY vs Reusability
-
-Massive misunderstanding.
-
-People think:
-
-```text
-DRY == reusable
-```
-
-Not always.
-
----
-
-# Example
-
-Suppose:
+# 11.2 Refactoring step 2 — create focused abstractions
 
 ```php
-calculateEmployeeBonus()
-calculateFestivalOffer()
+class PricingCalculator
+{
+    public function calculateItemPrice(array $item): float
+    {
+        $price = $item['price'] * $item['qty'];
+
+        if ($item['discount'] > 0) {
+            $price -= $item['discount'];
+        }
+
+        return $price;
+    }
+
+    public function calculateSubtotal(array $items): float
+    {
+        $total = 0;
+
+        foreach ($items as $item) {
+            $total += $this->calculateItemPrice($item);
+        }
+
+        return $total;
+    }
+}
 ```
 
-Both use:
+Tax:
 
 ```php
-amount * 0.2
+class TaxCalculator
+{
+    public function calculate(float $amount): float
+    {
+        return $amount * 0.18;
+    }
+}
 ```
 
-Should they share implementation?
-
-NO.
-
-Because:
-
-# business meaning differs.
-
----
-
-# Important Principle
-
-# Shared math ≠ shared knowledge
-
-This distinction is extremely advanced.
-
----
-
-# 18. DRY vs Generic Programming
-
-Another dangerous trap.
-
-Developers try making everything generic.
-
----
-
-# BAD
+Shipping:
 
 ```php
-class GenericManager<T> {}
+class ShippingCalculator
+{
+    public function calculate(float $amount): float
+    {
+        return $amount < 1000 ? 100 : 0;
+    }
+}
 ```
-
-or
-
-```php
-class UniversalServiceHandler {}
-```
-
-These become:
-
-* unreadable
-* fragile
-* tightly coupled
-
----
-
-# Why This Happens
-
-Engineers optimize for:
-
-```text
-minimum code
-```
-
-instead of:
-
-```text
-minimum complexity
-```
-
----
-
-# Principal Engineer Rule
-
-# Complexity is more expensive than duplication.
-
-Very important.
-
----
-
-# 19. DRY and Domain Driven Design (DDD)
-
-Now we connect DRY with architecture.
-
-DDD teaches:
-
-# domain boundaries matter.
-
----
-
-# Example
-
-Pricing domain owns:
-
-* fare calculation
-* surge rules
-* discounts
-* taxes
-
-Order domain owns:
-
-* order lifecycle
-
-Inventory domain owns:
-
-* stock consistency
-
----
-
-# DRY Within Bounded Contexts
-
-Inside a bounded context:
-
-centralize aggressively.
-
-Across contexts:
-
-be careful.
-
----
-
-# Example
-
-User Service may define:
-
-```text
-ACTIVE
-BLOCKED
-```
-
-Fraud Service may define:
-
-```text
-RISKY
-TRUSTED
-```
-
-Do NOT force same abstraction.
-
-Different domains.
-
----
-
-# This is why:
-
-# DRY must respect domain boundaries.
-
----
-
-# 20. DRY and Event Sourcing
-
-Advanced architecture topic.
-
-In event sourcing systems:
-
-state is reconstructed from events.
-
----
-
-# DRY Problem
-
-Business rules duplicated between:
-
-* command handlers
-* projections
-* read models
-
----
-
-# Better Design
-
-Central domain policies generate authoritative events.
-
-Example:
-
-```text
-FareCalculated
-DiscountApplied
-TripCompleted
-```
-
-All downstream systems consume same truth.
-
-Again DRY.
-
----
-
-# 21. DRY and Caching
-
-Very important real-world issue.
-
----
-
-# BAD
-
-Each service caches pricing differently.
 
 Now:
 
-```text
-Cart -> ₹500
-Checkout -> ₹520
-Invoice -> ₹490
-```
-
-because cache invalidation differs.
-
----
-
-# Proper DRY Thinking
-
-Centralize:
-
-* pricing computation
-* cache invalidation policy
-* cache ownership
-
----
-
-# Important Insight
-
-# Cache policy is business knowledge too.
-
----
-
-# 22. DRY and Feature Flags
-
-Modern systems rely heavily on:
-
-* A/B testing
-* rollout controls
-* feature flags
-
----
-
-# BAD
-
-Feature logic duplicated across services.
-
-Now rollout behaves inconsistently.
-
----
-
-# GOOD
-
-Centralized feature evaluation system.
-
-Example:
-
-```text
-LaunchDarkly
-Internal Flag Service
-```
-
-Again:
-
-# authoritative business decision source.
-
----
-
-# 23. DRY and Observability
-
-Even logging can violate DRY.
-
----
-
-# BAD
-
-Every service logs differently.
-
-Different formats.
-Different fields.
-
-Impossible debugging.
-
----
-
-# GOOD
-
-Shared logging standards.
-
-NOT necessarily shared logging code.
-
-This distinction matters.
-
----
-
-# Example
-
-Standardize:
-
-```json
+```php
+class OrderService
 {
-  "traceId": "",
-  "requestId": "",
-  "userId": ""
+    public function __construct(
+        private PricingCalculator $pricing,
+        private TaxCalculator $tax,
+        private ShippingCalculator $shipping
+    ) {}
+
+    public function calculateTotal(array $items): float
+    {
+        $subtotal = $this->pricing->calculateSubtotal($items);
+
+        return $subtotal
+            + $this->tax->calculate($subtotal)
+            + $this->shipping->calculate($subtotal);
+    }
 }
 ```
 
-This is DRY at operational level.
+This is significantly better.
+
+But now comes the harder question.
 
 ---
 
-# 24. DRY and Error Handling
+# 11.3 What if tax rules differ by country?
 
-Real enterprise nightmare.
-
-Different services handling same errors differently.
-
-Example:
+Suppose India:
 
 ```text
-timeout
-rate limit
-payment failure
+18%
 ```
 
-Now system behavior becomes inconsistent.
-
----
-
-# Better
-
-Shared retry policies.
-Shared error taxonomy.
-Shared resilience standards.
-
----
-
-# 25. DRY and Security Architecture
-
-One of the most important areas.
-
----
-
-# BAD
-
-Authorization checks duplicated.
-
-One service forgets:
+US:
 
 ```text
-ADMIN_ONLY
+state-specific
 ```
 
-Security breach.
-
----
-
-# GOOD
-
-Central authorization middleware/policy engine.
-
-Examples:
-
-* OAuth middleware
-* API Gateway
-* OPA (Open Policy Agent)
-
----
-
-# DRY Here Is Critical
-
-Because inconsistency becomes vulnerability.
-
----
-
-# 26. DRY and Data Pipelines
-
-Analytics systems suffer heavily from DRY violations.
-
----
-
-# Example
-
-Revenue calculation differs between:
-
-* dashboard
-* finance reports
-* invoices
-* analytics warehouse
-
-Now executives see different numbers.
-
-This is extremely common.
-
----
-
-# Solution
-
-Central business metric definitions.
-
-Example:
+EU:
 
 ```text
-RevenueDefinitionService
-Metric Registry
-Semantic Layer
+VAT rules
+```
+
+You should **not** necessarily have:
+
+```php
+TaxCalculator::calculate()
+```
+
+with:
+
+```php
+if ($country === 'IN') ...
+if ($country === 'US') ...
+if ($country === 'DE') ...
+```
+
+Now we have another design problem.
+
+Later, when we study **Strategy**, this becomes a natural candidate.
+
+This is why LLD concepts build on each other.
+
+---
+
+# 12. DRY and the Database
+
+DRY isn't limited to classes.
+
+Consider database schema.
+
+You store:
+
+```text
+customer_email
+```
+
+in:
+
+```text
+customers
+orders
+invoices
+payments
+```
+
+Is that automatically bad DRY?
+
+No.
+
+Because each table may intentionally contain a historical snapshot.
+
+For example:
+
+```text
+Order.email
+```
+
+may represent:
+
+> email address at the time the order was created.
+
+While:
+
+```text
+Customer.email
+```
+
+represents:
+
+> customer's current email.
+
+Those are different pieces of knowledge.
+
+This is a beautiful example of why:
+
+> **Don't blindly normalize everything.**
+
+DRY must respect semantics.
+
+---
+
+# 13. DRY and APIs
+
+Suppose API response formatting is repeated:
+
+```json
+{
+    "success": true,
+    "message": "...",
+    "data": {}
+}
+```
+
+You might centralize the response structure.
+
+But beware.
+
+Sometimes APIs intentionally have different contracts.
+
+Don't create a universal response format simply because it looks repetitive.
+
+API contracts are external boundaries.
+
+Changing them can break clients.
+
+Therefore:
+
+```text
+DRY benefit
+    vs
+boundary stability
+```
+
+must be considered.
+
+This is architecture-level thinking.
+
+---
+
+# 14. DRY in Interviews
+
+An interviewer gives you:
+
+> Design a notification system.
+
+You see:
+
+```text
+Email
+SMS
+Push
+WhatsApp
+```
+
+A junior candidate may write four independent classes with duplicated workflow.
+
+A stronger candidate identifies:
+
+```text
+Notification
+NotificationChannel
+NotificationService
+```
+
+But a Principal-level candidate asks:
+
+> Which knowledge is actually common?
+
+Maybe:
+
+```text
+Recipient
+Message
+Template
+Delivery status
+Retry policy
+```
+
+are common.
+
+But:
+
+```text
+Email rendering
+SMS formatting
+Push payload
+WhatsApp template rules
+```
+
+are provider/channel-specific.
+
+That distinction demonstrates maturity.
+
+---
+
+# 15. The DRY Decision Framework
+
+Whenever you see duplication, ask these questions.
+
+### Question 1
+
+**Is this actually the same knowledge?**
+
+If no:
+
+```text
+Leave duplicated.
 ```
 
 ---
 
-# 27. DRY and AI/ML Systems
+### Question 2
 
-Modern architecture issue.
+**Will these pieces change together?**
 
-Feature engineering duplicated across:
+If yes:
 
-* training
-* inference
-* analytics
-
-Now models behave differently in production.
+```text
+Strong candidate for abstraction.
+```
 
 ---
 
-# Solution
+### Question 3
 
-Central Feature Store.
+**Do they have the same business owner?**
 
-Again:
-
-# authoritative feature knowledge.
+If yes, abstraction becomes more reasonable.
 
 ---
 
-# 28. DRY and Team Topology
+### Question 4
 
-Huge principal-level topic.
+**Do they have the same lifecycle?**
+
+If not, be careful.
 
 ---
 
-# BAD Organization
+### Question 5
 
-Every team owns its own pricing logic.
+**Would abstraction introduce coupling?**
+
+If yes, calculate the tradeoff.
+
+---
+
+### Question 6
+
+**Is the abstraction stable?**
+
+If you don't know yet:
+
+> duplication may temporarily be safer.
+
+This is sometimes called:
+
+> **Rule of Three**
+
+Roughly:
+
+```text
+First occurrence → write it
+Second occurrence → notice it
+Third occurrence → consider abstraction
+```
+
+It's not a law.
+
+It's a useful heuristic.
+
+---
+
+# 16. The Most Important DRY Principle for You
+
+As you move toward Principal Engineer level, replace this thinking:
+
+> "I don't want duplicate code."
+
+with:
+
+> **"I don't want multiple sources of truth for the same knowledge."**
+
+That's a much stronger mental model.
+
+---
+
+# 17. DRY vs Abstraction — The Critical Tradeoff
+
+You will encounter two opposite problems.
+
+### Problem A
+
+```text
+Too much duplication
+```
 
 Result:
 
-* inconsistent pricing
-* deployment chaos
-* duplicated effort
-
----
-
-# GOOD Organization
-
-Dedicated pricing platform/domain team.
-
-Clear ownership.
-
----
-
-# Architecture Mirrors Teams
-
-This is Conway’s Law.
-
----
-
-# 29. DRY vs Performance Tradeoffs
-
-Sometimes duplication improves performance.
-
----
-
-# Example
-
-Denormalized database tables.
-
-Technically duplicate data.
-
-But improve:
-
-* query speed
-* scalability
-* read performance
-
----
-
-# Therefore:
-
-# DRY must balance performance realities.
-
----
-
-# 30. DRY vs Reliability Tradeoffs
-
-Centralization increases consistency.
-
-But may create:
-
-* single point of failure
-* deployment bottleneck
-
----
-
-# Example
-
-Central Pricing Service down.
-
-Entire checkout flow breaks.
-
----
-
-# Real Solution
-
-* fallback pricing snapshot
-* cached fare
-* versioned policy
-* resilience strategy
-
----
-
-# Mature Engineering Thinking
-
-# DRY without resilience is dangerous.
-
----
-
-# 31. The Principal Engineer DRY Checklist
-
-When reviewing architecture:
-
----
-
-# A. What knowledge changes often?
-
-High DRY candidate.
-
----
-
-# B. What inconsistency is catastrophic?
-
-Centralize aggressively.
-
-Examples:
-
-* money
-* security
-* compliance
-
----
-
-# C. What duplication improves autonomy?
-
-Allow it.
-
----
-
-# D. Is abstraction stable?
-
-If unstable → avoid over-DRY.
-
----
-
-# E. Does centralization increase coupling?
-
-Critical tradeoff.
-
----
-
-# F. Who owns this business rule?
-
-Ownership clarity matters enormously.
-
----
-
-# G. Can services evolve independently?
-
-Avoid shared-code hell.
-
----
-
-# H. Can this abstraction survive 5 years?
-
-Principal-level thinking.
-
----
-
-# 32. Final DRY Philosophy
-
-Junior Engineers Think:
-
 ```text
-“How can I reduce duplicate code?”
+change one rule
+→ modify 8 places
 ```
 
----
-
-# Senior Engineers Think:
+### Problem B
 
 ```text
-“How can I reduce change amplification?”
+Too much abstraction
 ```
 
----
-
-# Principal Engineers Think:
+Result:
 
 ```text
-“How can this system evolve safely
-for years across teams and services?”
+simple change
+→ modify giant shared abstraction
+→ breaks 5 modules
 ```
 
-That is the true evolution.
+Therefore:
+
+```text
+DRY
+  ≠
+Maximum reuse
+```
+
+Instead:
+
+```text
+DRY
+  =
+Reduce duplicated knowledge
+while preserving appropriate boundaries
+```
+
+That's the level of thinking I want you to develop.
 
 ---
 
-# Ultimate DRY Definition
+# 18. Principal Engineer Mental Model
 
-# DRY is the discipline of managing system knowledge safely, consistently, and evolvably.
+When reviewing a large codebase, don't immediately search for:
 
-Not merely removing repeated code.
+```text
+duplicate lines
+```
+
+Search for:
+
+```text
+duplicate decisions
+duplicate business rules
+duplicate policies
+duplicate algorithms
+duplicate transformations
+duplicate validation
+duplicate configuration
+duplicate domain knowledge
+```
+
+For example:
+
+```text
+"Can this customer receive credit?"
+```
+
+may be decided in:
+
+```text
+Checkout
+Loan Service
+Customer Portal
+Admin Portal
+```
+
+Even if the code is completely different, you may have a DRY violation.
+
+That's architectural duplication.
+
+---
+
+# 19. Your First Design Review Checklist
+
+When reviewing a class, ask:
+
+```text
+1. Does this class contain a rule that exists elsewhere?
+
+2. Is this calculation repeated?
+
+3. Is validation repeated?
+
+4. Is the same configuration repeated?
+
+5. Is the same API transformation repeated?
+
+6. Is the same business decision implemented elsewhere?
+
+7. If I change this requirement tomorrow,
+   how many files must I modify?
+
+8. If I create an abstraction,
+   what coupling will I introduce?
+
+9. Are these concepts actually the same domain concept?
+
+10. Who owns this knowledge?
+```
+
+That last question is particularly important.
 
 ---
 
-# Complete Mental Model of DRY
+# 20. Problem to Solve — Your Turn
 
-| Level        | DRY Meaning                     |
-| ------------ | ------------------------------- |
-| Beginner     | avoid repeated code             |
-| Intermediate | reuse logic                     |
-| Senior       | centralize business rules       |
-| Staff        | manage ownership boundaries     |
-| Principal    | control system evolution safely |
+Now I'm going to deliberately **not give you the solution**.
+
+I want you to think like a system designer.
+
+## Problem: E-commerce Pricing System
+
+You inherit this PHP code:
+
+```php
+class CartService
+{
+    public function getTotal($items, $customer)
+    {
+        $subtotal = 0;
+
+        foreach ($items as $item) {
+            $price = $item['price'] * $item['quantity'];
+
+            if ($customer['type'] === 'premium') {
+                $price = $price * 0.90;
+            }
+
+            $subtotal += $price;
+        }
+
+        $tax = $subtotal * 0.18;
+
+        if ($subtotal >= 2000) {
+            $shipping = 0;
+        } else {
+            $shipping = 100;
+        }
+
+        return $subtotal + $tax + $shipping;
+    }
+}
+```
+
+And:
+
+```php
+class InvoiceService
+{
+    public function getTotal($items, $customer)
+    {
+        $subtotal = 0;
+
+        foreach ($items as $item) {
+            $price = $item['price'] * $item['quantity'];
+
+            if ($customer['type'] === 'premium') {
+                $price = $price * 0.90;
+            }
+
+            $subtotal += $price;
+        }
+
+        $tax = $subtotal * 0.18;
+
+        if ($subtotal >= 2000) {
+            $shipping = 0;
+        } else {
+            $shipping = 100;
+        }
+
+        return $subtotal + $tax + $shipping;
+    }
+}
+```
+
+Now the business gives you these new requirements:
+
+```text
+1. Premium customers get 10% discount.
+
+2. Gold customers get 15% discount.
+
+3. Tax rules will change in the future.
+
+4. Shipping rules will change in the future.
+
+5. Cart and Invoice must calculate totals consistently.
+
+6. Later, the company may support multiple countries.
+```
+
+### Your task
+
+Do **not** just say:
+
+> "Create a common function."
+
+Design the solution.
+
+Answer these:
+
+### A. Identify the duplication
+
+What knowledge is duplicated?
+
+### B. Identify ownership
+
+Which class/component should own each piece of knowledge?
+
+Think about:
+
+```text
+discount
+pricing
+tax
+shipping
+total calculation
+```
+
+### C. Propose classes
+
+Give me the class design.
+
+For example:
+
+```text
+CartService
+     |
+     +--- ?
+     +--- ?
+```
+
+### D. Explain relationships
+
+For every relationship, tell me:
+
+```text
+Association?
+Composition?
+Dependency?
+```
+
+And **why**.
+
+### E. Write PHP code
+
+Implement your proposed design.
+
+Don't worry about making it production-perfect yet.
+
+I care more about your reasoning.
+
+### F. Principal-level question
+
+Suppose I tell you:
+
+> "Don't create five classes just to remove 20 lines of duplicated code."
+
+How would you defend your design?
+
+And suppose I then tell you:
+
+> "Tomorrow India tax rules and UAE tax rules will be different."
+
+What would you change in your design?
 
 ---
 
-# Final Deep Insight
+## One final challenge
 
-Sometimes the best architecture is:
+Tell me whether this statement is **true or false, and defend your answer**:
 
-* small duplication
-* clear ownership
-* independent services
-* lower coupling
+> **"If two classes contain the same code, they should always share an abstraction."**
 
-NOT maximum reuse.
+Don't give me a textbook answer.
 
----
+Give me the answer you would give during a **Principal Engineer design review**, including the trade-offs.
 
-# THIS is the engineering maturity most developers never reach.
+**Stop here and solve it yourself.** I will review your answer like a Principal Engineer: I'll challenge your class boundaries, relationships, abstraction choices, coupling, and whether your DRY application is actually justified.
 
----
-
-# PHASE 4 — DRY COMPLETE
-
-You now understand DRY at:
-
-* code level
-* OOP level
-* architecture level
-* distributed system level
-* organizational level
-* operational level
-* principal engineer level
-
----
+**DRY is not finished yet — prompt me to continue** after we review your solution.
