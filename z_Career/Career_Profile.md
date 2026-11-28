@@ -65,15 +65,15 @@
 
 **Other:**
 
-* REST APIs, Redux, React Query
+* REST APIs, Redux, React Query, AI Integration(LangChain, CrewAI)
 
 ---
 
 ## **4. Professional Experience**
 
-### **React Developer | Velox Solutions Pvt. Ltd.**
+### **React Developer | Velox Solutions Pvt. Ltd.** (i just worked for 3 months in this company so i didn't add this in public profile experience)
 
-*Aug 2025 – Present*
+*Aug 2025 – Nov 2025*
 
 * Developed and maintained responsive web applications using React.js.
 * Integrated REST APIs and managed state using Redux/React Query.
@@ -82,6 +82,8 @@
 ### **PHP CodeIgniter Developer | ITD Services Pvt. Ltd.**
 
 *May 2022 – July 2024*
+then rejoin on
+*Nov 2025 – Present*
 
 * Contributed to the development and maintenance of the core SaaS platform.
 * Designed and implemented a PDF labeling system across the SaaS platform.
@@ -89,6 +91,7 @@
 * Optimized application performance and improved code quality.
 * Mentored and trained a team of junior developers and new joiners.
 * Actively participated in code reviews, deployment cycles, and performance optimization.
+* AI Integration for the SaaS platform.
 
 ---
 
@@ -256,7 +259,7 @@ Developed a **library management system front-end** using **React** and **Node.j
 ## **Education**
 
 **Scaler Academy — Upskilling Program (Software Development & Problem Solving)**
-*Full Stack Development & Data Structures & Algorithms (May 2024 – Present)*
+*Full Stack Development & Data Structures & Algorithms (May 2024 – April 2025)*
 
 * Ranked in the **Top 1% of Learners** — recognized milestone in my Scaler journey
 
