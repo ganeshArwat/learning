@@ -1,0 +1,36 @@
+N8n
+
+Different LLM Models
+OpenAi
+Gemini
+Groq
+
+Funcaton Tools
+Agent as Funcaton Tools
+
+Multiple Agents to do one process
+
+Handoff
+
+Models other than open Ai
+
+Structured outputs
+
+GaurdRails
+
+Deep Research
+
+HOSTED Tools
+
+OpenAi SDK
+Gemini SDK
+
+---
+week 3
+
+Crew Ai 
+	agent
+	task
+	crew
+	Yaml configuration
+
