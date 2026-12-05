@@ -77,12 +77,12 @@ Examples:
 | Video        | Analyze video content          |
 | Image + Text | Answer questions about images  |
 
-<img src="https://images.openai.com/static-rsc-4/TQjM_mw-lgvgU0CBv14meaDJANRgvexGgoeXRRne6MdBZjKV6nak4tDXVYKFZHNtLDYfiw92UAkVbA6OHlBhXu7vkoXtBUu0WcCy3QYAdraZmXJuQGTQwKwAzW4wou9Lt1CuIp1-wpivKdWLbTtYqycjpR2kx3DOe5dM7TVW1LM?purpose=inline" width="500">
 
-![AI and Language  - Scaler Topics](https://images.openai.com/static-rsc-4/YXqyOpiSNS7ci5YpLzwhdr1oiVWUhRH5eN7Pi0sZzF40hWDwnVaSWRlF8fwT6qoLTnJqbl-vL1vqrWJsClpLhXm7txLlHBU_r7DYrr5iJfNkq65tGZTN6fRiGK69oXIu8y_COcmprDs7l3svLYZhwloF7yfbhNFe2x7kUh456mw?purpose=inline)
+![Beyond OCR: How Multimodal AI is Changing the Game of Image Understanding | by Daniel Alexander Muro | Capgemini Invent Lab | Medium](https://images.openai.com/static-rsc-4/TQjM_mw-lgvgU0CBv14meaDJANRgvexGgoeXRRne6MdBZjKV6nak4tDXVYKFZHNtLDYfiw92UAkVbA6OHlBhXu7vkoXtBUu0WcCy3QYAdraZmXJuQGTQwKwAzW4wou9Lt1CuIp1-wpivKdWLbTtYqycjpR2kx3DOe5dM7TVW1LM?purpose=inline "900")
 
-![How Multimodal LLMs Actually Work: Part 1 — Foundations and Vision Processing | by Sweety Tripathi | Coinmonks | Medium](https://images.openai.com/static-rsc-4/EubOZQTTxEDDJiLTaYbHc6FpiOzPA4UCXTiPN34Y34__WY_Ayo5MH_Q3ZgvZumWdd-PB1wDTfj5a3uknyTURTMp7ptUqUGn9FrENxYERUG4DOZl34ioAp_2X8YklsdotMxcEw3XpR2Cl8WawgXQts6PF012Jlpp_OLR8r9dQT_g?purpose=inline)
+![AI and Language  - Scaler Topics](https://images.openai.com/static-rsc-4/YXqyOpiSNS7ci5YpLzwhdr1oiVWUhRH5eN7Pi0sZzF40hWDwnVaSWRlF8fwT6qoLTnJqbl-vL1vqrWJsClpLhXm7txLlHBU_r7DYrr5iJfNkq65tGZTN6fRiGK69oXIu8y_COcmprDs7l3svLYZhwloF7yfbhNFe2x7kUh456mw?purpose=inline "900")
 
+![How Multimodal LLMs Actually Work: Part 1 — Foundations and Vision Processing | by Sweety Tripathi | Coinmonks | Medium](https://images.openai.com/static-rsc-4/EubOZQTTxEDDJiLTaYbHc6FpiOzPA4UCXTiPN34Y34__WY_Ayo5MH_Q3ZgvZumWdd-PB1wDTfj5a3uknyTURTMp7ptUqUGn9FrENxYERUG4DOZl34ioAp_2X8YklsdotMxcEw3XpR2Cl8WawgXQts6PF012Jlpp_OLR8r9dQT_g?purpose=inline "900")
 
 **Real-world example:** A user uploads a photo of a damaged package and asks, "What is wrong with this package?"
 
@@ -147,7 +147,7 @@ AI engineers use different tools throughout the AI development lifecycle.
 
 #### **A. Hugging Face**
 
-<img alt="MTEB Leaderboard - a Hugging Face Space by mteb" src="https://images.openai.com/static-rsc-4/7gWk-ifaxMvDUAvXO0hC6zoU7a2YPJ7qh1IdZxg72H1qn06UmNIuLBVq1wSorq_I7VouyOXMNZAlvXzhrUyP0umH2qV9t3xesqTCnl5r6bTbhgMTQmZne3kEoYW5NAqd5_X2Sh1hs3W9B-13fZeHyCsI-HjErQ4ieEsx5ltz-pk?purpose=inline" width="100" />
+![MTEB Leaderboard - a Hugging Face Space by mteb](https://images.openai.com/static-rsc-4/7gWk-ifaxMvDUAvXO0hC6zoU7a2YPJ7qh1IdZxg72H1qn06UmNIuLBVq1wSorq_I7VouyOXMNZAlvXzhrUyP0umH2qV9t3xesqTCnl5r6bTbhgMTQmZne3kEoYW5NAqd5_X2Sh1hs3W9B-13fZeHyCsI-HjErQ4ieEsx5ltz-pk?purpose=inline "100")
 
 **Hugging Face**
 
@@ -168,15 +168,27 @@ Main components:
 
 Example:
 
-```
-from transformers import pipelinegenerator = pipeline(    "text-generation",    model="distilgpt2")result = generator(    "Artificial intelligence is",    max_new_tokens=50)print(result[0]["generated_text"])
+```python
+from transformers import pipeline
+
+generator = pipeline(
+    "text-generation",
+    model="distilgpt2",
+)
+
+result = generator(
+    "Artificial intelligence is",
+    max_new_tokens=50,
+)
+
+print(result[0]["generated_text"])
 ```
 
 Use Hugging Face when you want to explore open-weight models, work with tokenizers, fine-tune models or build local inference workflows.
 
 #### **B. LangChain**
 
-[Upsurge | Sovereign Agentic Infrastructure](https://images.openai.com/static-rsc-4/aLIlKpJiXKJl6y-cJpfmvEqD35lbjmlL5Ns-gvZ2aSkAsHQSX39cfCm1QJ4aj5WYA36Ci_eYlGv7Ohjzeo-hsPl_cbe_saFAhv851oGz_leTTu7CjeEsJnmzG4DC0uiJ_FmjYcU5_mUhE1sRSG_k0fgsvMywESiZF1q_i2JMWCE?purpose=inline)
+![Upsurge | Sovereign Agentic Infrastructure](https://images.openai.com/static-rsc-4/aLIlKpJiXKJl6y-cJpfmvEqD35lbjmlL5Ns-gvZ2aSkAsHQSX39cfCm1QJ4aj5WYA36Ci_eYlGv7Ohjzeo-hsPl_cbe_saFAhv851oGz_leTTu7CjeEsJnmzG4DC0uiJ_FmjYcU5_mUhE1sRSG_k0fgsvMywESiZF1q_i2JMWCE?purpose=inline "100")
 
 **LangChain**
 
@@ -199,8 +211,18 @@ It provides abstractions for:
 
 Example:
 
-```
-from langchain_openai import ChatOpenAIllm = ChatOpenAI(    model="YOUR_SUPPORTED_MODEL")response = llm.invoke(    "Explain RAG in simple words")print(response.content)
+```python
+from langchain_openai import ChatOpenAI
+
+llm = ChatOpenAI(
+    model="YOUR_SUPPORTED_MODEL",
+)
+
+response = llm.invoke(
+    "Explain RAG in simple words",
+)
+
+print(response.content)
 ```
 
 **Without LangChain:** You can directly call the provider API.
@@ -211,7 +233,7 @@ Note: LangChain is not an LLM. It is a framework for building applications aroun
 
 #### **C. Gradio**
 
-[Gradio Logo PNG Vectors Free Download](https://images.openai.com/static-rsc-4/4wDtpVT5l_N_e73krsTM4mKiBqB95Gix_V68Frp1AFCihGCtD2_tLReC7gQklOAIXeAhjZrB_nLbop3ElSkpNMdC0i7G08BpYOOFtKLVrwNN1XMr70EnYuYbZ13uClQ6fZIgWIyKhUGWq8VFe1tQKTYtTcyibwRRaHJM-dzDeXE?purpose=inline)
+![Gradio Logo PNG Vectors Free Download](https://images.openai.com/static-rsc-4/4wDtpVT5l_N_e73krsTM4mKiBqB95Gix_V68Frp1AFCihGCtD2_tLReC7gQklOAIXeAhjZrB_nLbop3ElSkpNMdC0i7G08BpYOOFtKLVrwNN1XMr70EnYuYbZ13uClQ6fZIgWIyKhUGWq8VFe1tQKTYtTcyibwRRaHJM-dzDeXE?purpose=inline "100")
 
 **Gradio**
 
@@ -223,8 +245,20 @@ Gradio helps you create a web interface for Python-based ML and AI applications.
 
 Example:
 
-```
-import gradio as grdef generate_response(message):    return f"You said: {message}"demo = gr.Interface(    fn=generate_response,    inputs="text",    outputs="text",    title="My AI Chatbot")demo.launch()
+```python
+import gradio as gr
+
+def generate_response(message):
+    return f"You said: {message}"
+
+demo = gr.Interface(
+    fn=generate_response,
+    inputs="text",
+    outputs="text",
+    title="My AI Chatbot",
+)
+
+demo.launch()
 ```
 
 Use cases:
@@ -237,7 +271,7 @@ Use cases:
 
 #### **D. Weights & Biases (W&B)**
 
-[W&B releases Articles & Tutorials by Weights & Biases](https://images.openai.com/static-rsc-4/Ipc6NLPK2OGiyH_DSZMcJoiHVw89vNIq6baDZTVsZPMGIxjfTxny0SzEFHaXQb9Nkb3BaWlhBbX_iDVDEK0UOr98AzPxpbrXEU4ddMA5p28qO_CobszDn0c7lLkDdln6axMRdyvbtSVJ6u9F7IIaxC5w2MjY1f5b1rKyAatSUTI?purpose=inline)
+![W&B releases Articles & Tutorials by Weights & Biases](https://images.openai.com/static-rsc-4/Ipc6NLPK2OGiyH_DSZMcJoiHVw89vNIq6baDZTVsZPMGIxjfTxny0SzEFHaXQb9Nkb3BaWlhBbX_iDVDEK0UOr98AzPxpbrXEU4ddMA5p28qO_CobszDn0c7lLkDdln6axMRdyvbtSVJ6u9F7IIaxC5w2MjY1f5b1rKyAatSUTI?purpose=inline "100")
 
 **Weights & Biases**
 
@@ -258,8 +292,24 @@ Important capabilities:
 
 Example:
 
-```
-import wandbwandb.init(    project="ai-engineering-learning",    config={        "model": "llama",        "learning_rate": 0.001,        "epochs": 5    })wandb.log({    "accuracy": 0.95,    "loss": 0.12})wandb.finish()
+```python
+import wandb
+
+wandb.init(
+    project="ai-engineering-learning",
+    config={
+        "model": "llama",
+        "learning_rate": 0.001,
+        "epochs": 5,
+    },
+)
+
+wandb.log({
+    "accuracy": 0.95,
+    "loss": 0.12,
+})
+
+wandb.finish()
 ```
 
 Why is this useful?
@@ -349,7 +399,7 @@ There are different prompting approaches:
 
 Example – Zero-shot:
 
-```
+```text
 Classify this review as Positive or Negative.
 
 Review: The product is excellent.
@@ -359,7 +409,7 @@ Output:
 
 Example – Few-shot:
 
-```
+```text
 Classify the review as Positive or Negative.
 
 Review: Amazing quality and fast delivery.
@@ -394,7 +444,7 @@ An LLM may not know your company's internal policies, latest documents or privat
 
 Solution: RAG.
 
-[Fine-Grained Authorization for RAG: Why FGA Is Non-Negotiable | miniOrange](https://images.openai.com/static-rsc-4/EGCvyLHQNLicviQ_8ZlJEpSdir1v9IlEnjsQDUSnbOah4BLwdoeUeJ0RiJMEqmuM_1bDkj8j5qIUprEuth3WH_iwKcFVXBx-FBrltHCqiBR7y7r87NIXLc-Vye9sU3mq6gVrYZ5YQgQQWKAJvrBlrS8-viNBctOHRpTbzDbVTo8?purpose=inline)
+![Fine-Grained Authorization for RAG: Why FGA Is Non-Negotiable | miniOrange](https://images.openai.com/static-rsc-4/EGCvyLHQNLicviQ_8ZlJEpSdir1v9IlEnjsQDUSnbOah4BLwdoeUeJ0RiJMEqmuM_1bDkj8j5qIUprEuth3WH_iwKcFVXBx-FBrltHCqiBR7y7r87NIXLc-Vye9sU3mq6gVrYZ5YQgQQWKAJvrBlrS8-viNBctOHRpTbzDbVTo8?purpose=inline)
 
 [miniorange.com](https://www.miniorange.com/blog/fine-grained-access-control-for-ai-agents/?utm_source=chatgpt.com)
 
@@ -431,7 +481,7 @@ You have a general-purpose LLM and want it to consistently respond in a particul
 
 You prepare examples:
 
-```
+```json
 {
   "input": "Where is my shipment?",
   "output": "Please share your tracking ID so I can help you track your shipment."
@@ -484,7 +534,7 @@ A shipment-support agent might:
 5. Prepare an email.
 6. Send it after receiving the required authorization.
 
-[Was macht ein System zu einem Agenten?](https://images.openai.com/static-rsc-4/w-h-p4zQ19pTcNAjBjMVsnG2dKUlF9rElxTK8W1j_NtYsDOX3xNzFplJFuA27I_mq2zhVuVEcP2G4JPkOeq0lObk7JsLc1LkR6DfLTcZaPFwokuwkT6NH99tPHnSWbMaP0zj4iVkXBLfsCDSiY739o6fkDGYR7s0c2CKaLcX8JI?purpose=inline)
+![Was macht ein System zu einem Agenten?](https://images.openai.com/static-rsc-4/w-h-p4zQ19pTcNAjBjMVsnG2dKUlF9rElxTK8W1j_NtYsDOX3xNzFplJFuA27I_mq2zhVuVEcP2G4JPkOeq0lObk7JsLc1LkR6DfLTcZaPFwokuwkT6NH99tPHnSWbMaP0zj4iVkXBLfsCDSiY739o6fkDGYR7s0c2CKaLcX8JI?purpose=inline)
 
 [jambitai.com](https://www.jambitai.com/post/what-makes-a-system-an-agent-1?utm_source=chatgpt.com)
 
@@ -511,7 +561,7 @@ They generally offer advanced reasoning, coding, multimodal capabilities or othe
 
 #### **A. GPT – OpenAI**
 
-[Chatte mit den besten KI-Modellen der Welt.](https://images.openai.com/static-rsc-4/5WMgkKYZPRc8FKemY4U2q-9SgbBfKC6LnjgRJhp12FkyjqYQq4WTU8kliZxAQUobXMJLDXGnT0xo0D9bj1RUhAZeS-AFAyZmL4-OKw_eCN2bGTcubYYvlMYXbichcH6tDbjOAkp088W09tpvel4Hvv9kgFV3iKobqn5tdJksZZU?purpose=inline)
+![Chatte mit den besten KI-Modellen der Welt.](https://images.openai.com/static-rsc-4/5WMgkKYZPRc8FKemY4U2q-9SgbBfKC6LnjgRJhp12FkyjqYQq4WTU8kliZxAQUobXMJLDXGnT0xo0D9bj1RUhAZeS-AFAyZmL4-OKw_eCN2bGTcubYYvlMYXbichcH6tDbjOAkp088W09tpvel4Hvv9kgFV3iKobqn5tdJksZZU?purpose=inline "100")
 
 **GPT**
 
@@ -530,7 +580,7 @@ Common application areas:
 
 #### **B. Claude – Anthropic**
 
-[Claude](https://images.openai.com/static-rsc-4/cLHBfiXuOV35_PSb5wC1jXivsAXbOR_8j6QIuMUVJNmHhvqDTZSAjip3DZXEZE8rrigO3zrBPXPTm3OPFqtXG1oYbfxtfR2epfKwRiaR-r0auw26KWwnnPiRgtOfu6qqeScD6KjrINNkb8STcXPBIHcixXdk1xpiKuwC8UdBT_8?purpose=inline)
+![Claude](https://images.openai.com/static-rsc-4/cLHBfiXuOV35_PSb5wC1jXivsAXbOR_8j6QIuMUVJNmHhvqDTZSAjip3DZXEZE8rrigO3zrBPXPTm3OPFqtXG1oYbfxtfR2epfKwRiaR-r0auw26KWwnnPiRgtOfu6qqeScD6KjrINNkb8STcXPBIHcixXdk1xpiKuwC8UdBT_8?purpose=inline "100")
 
 **Claude**
 
@@ -548,7 +598,7 @@ Common use cases:
 
 #### **C. Gemini – Google**
 
-[Gemini – Google’s AI Assistant for Smart Conversations & Productivity – Daidu.ai](https://images.openai.com/static-rsc-4/ptJvxAnbpHSz9oKwhiZCWU9MTvmPl997rGrZd4wqTgvg18xJPt8X3ASwCANnmkTN4cvnMJqTW5csYg-Wx_SyU_pL6waVf_YLfxdwlsLklzd2H22udrktQ6oVGaeLOvjKRl8y4lJCZGtYV2I-4GwcwBjAGawfKX-wZYbv6TzRORU?purpose=inline)
+![Gemini – Google’s AI Assistant for Smart Conversations & Productivity – Daidu.ai](https://images.openai.com/static-rsc-4/ptJvxAnbpHSz9oKwhiZCWU9MTvmPl997rGrZd4wqTgvg18xJPt8X3ASwCANnmkTN4cvnMJqTW5csYg-Wx_SyU_pL6waVf_YLfxdwlsLklzd2H22udrktQ6oVGaeLOvjKRl8y4lJCZGtYV2I-4GwcwBjAGawfKX-wZYbv6TzRORU?purpose=inline "100")
 
 **Gemini**
 
@@ -566,7 +616,7 @@ Common use cases:
 
 #### **D. Grok – xAI**
 
-[Sehoon Kim](https://images.openai.com/static-rsc-4/5Uk4bjzlx45byAAy7MG5lvWAb1bC9KVE_YumkgXT_eLidnk3HUwiAKT3iJVU5tUzedSwNeQX_LDsxrfJcdFfREFcY_Cfm6-p0_D3Y2QH99_0nHi5mXBxAgohhUmhaBS3AaMm2jbh0HCDKCBWnhz6IMy4mdwoAUsaYEsbxx12K9I?purpose=inline)
+![Sehoon Kim](https://images.openai.com/static-rsc-4/5Uk4bjzlx45byAAy7MG5lvWAb1bC9KVE_YumkgXT_eLidnk3HUwiAKT3iJVU5tUzedSwNeQX_LDsxrfJcdFfREFcY_Cfm6-p0_D3Y2QH99_0nHi5mXBxAgohhUmhaBS3AaMm2jbh0HCDKCBWnhz6IMy4mdwoAUsaYEsbxx12K9I?purpose=inline "100")
 
 **Grok**
 
@@ -592,7 +642,7 @@ These models are especially useful for learning model deployment, fine-tuning an
 
 ### **3.1 Popular Open-weight Model Families**
 
-[AI Software Testing & QA Automation Services | Mammoth-AI](https://images.openai.com/static-rsc-4/UC7paDq0HxpjIGjb0jcIybRMJRHalhF5nf_c_yHvB6OQ0QnI6BqAcoxDnytrPqRO0otUzugutj6R7IxOFGOZWmeIRYqvuG14n7nJ7Rz4taju8F6Cx1xWi5GU4pWpujECUJu1MQEoIXja3kaN_ppgU8--rxW9VQEvyW4xgkFoJCU?purpose=inline)
+![AI Software Testing & QA Automation Services | Mammoth-AI](https://images.openai.com/static-rsc-4/UC7paDq0HxpjIGjb0jcIybRMJRHalhF5nf_c_yHvB6OQ0QnI6BqAcoxDnytrPqRO0otUzugutj6R7IxOFGOZWmeIRYqvuG14n7nJ7Rz4taju8F6Cx1xWi5GU4pWpujECUJu1MQEoIXja3kaN_ppgU8--rxW9VQEvyW4xgkFoJCU?purpose=inline "100")
 
 **1. Llama – Meta**
 
@@ -600,7 +650,7 @@ General-purpose language models for chat, reasoning and application development.
 
 [Official website](https://www.llama.com/?utm_source=chatgpt.com)
 
-[Mistral AI Icon Logo PNG Vector (SVG) Free Download](https://images.openai.com/static-rsc-4/8QGwQ_uFRnX43oxPCiNazlgM511H04J2bv17oObWJga9UJfaapfxIQly6Od1L8Y61f2HnTez3HhEAac3fquwIF8WRCTUQIWiLR5J5X-IhhZxQqhNUUcv8cKR4JS2D1um10nib_hETEZZJxw0dxmrBR_8QmKefuekm9Xy5cvOIYc?purpose=inline)
+![Mistral AI Icon Logo PNG Vector (SVG) Free Download](https://images.openai.com/static-rsc-4/8QGwQ_uFRnX43oxPCiNazlgM511H04J2bv17oObWJga9UJfaapfxIQly6Od1L8Y61f2HnTez3HhEAac3fquwIF8WRCTUQIWiLR5J5X-IhhZxQqhNUUcv8cKR4JS2D1um10nib_hETEZZJxw0dxmrBR_8QmKefuekm9Xy5cvOIYc?purpose=inline "100")
 
 **2. Mixtral – Mistral AI**
 
@@ -608,7 +658,7 @@ Known for mixture-of-experts (MoE) architecture.
 
 [Official website](https://mistral.ai/?utm_source=chatgpt.com)
 
-[Alibaba Launches Open Source Qwen Image Edit: A "ChatGPT Moment" for Images](https://images.openai.com/static-rsc-4/OtVKkLJG9OcXw1r1zXC89PVMuFbVS7drqe7sIWDWDYxuXoCRKvkuWs9kJcW2Nr_wW-XSX8Y4jMOVdixpgHT9WkWmU75CEY4o2jUMIwVnu9BNtEw_xfBTQf9FzUclEyNUqtgMqDKJ5TqxbLRwU0Q5P_yWJvX9M395uAipUk53LfM?purpose=inline)
+![Alibaba Launches Open Source Qwen Image Edit: A "ChatGPT Moment" for Images](https://images.openai.com/static-rsc-4/OtVKkLJG9OcXw1r1zXC89PVMuFbVS7drqe7sIWDWDYxuXoCRKvkuWs9kJcW2Nr_wW-XSX8Y4jMOVdixpgHT9WkWmU75CEY4o2jUMIwVnu9BNtEw_xfBTQf9FzUclEyNUqtgMqDKJ5TqxbLRwU0Q5P_yWJvX9M395uAipUk53LfM?purpose=inline "100")
 
 **3. Qwen – Alibaba**
 
@@ -616,7 +666,7 @@ Models for text, coding, reasoning and multimodal applications.
 
 [Official website](https://qwen.ai/?utm_source=chatgpt.com)
 
-[Unveiling the Potential of Gemma as Open Source LLM | by JOAN SANTOSO | Medium](https://images.openai.com/static-rsc-4/6_Yhk3Zv4h4NhQuSP3c1gBJyIZ2cLX04ZyD6T7SkeWVk-UDSHc6-yW-S0Vmmu0dt6FKfvjXmwxxlxHiVBTKtkCJTkXKXgTgTT72iFlAZrwalNci8IDPdmmYZSPgJZmouQrN7nB12f2UoOILp48vPgGiKeqfJOvf3Z90JC3Lfa4w?purpose=inline)
+![Unveiling the Potential of Gemma as Open Source LLM | by JOAN SANTOSO | Medium](https://images.openai.com/static-rsc-4/6_Yhk3Zv4h4NhQuSP3c1gBJyIZ2cLX04ZyD6T7SkeWVk-UDSHc6-yW-S0Vmmu0dt6FKfvjXmwxxlxHiVBTKtkCJTkXKXgTgTT72iFlAZrwalNci8IDPdmmYZSPgJZmouQrN7nB12f2UoOILp48vPgGiKeqfJOvf3Z90JC3Lfa4w?purpose=inline "100")
 
 **4. Gemma – Google**
 
@@ -624,7 +674,7 @@ Lightweight models designed for research and application development.
 
 [Official website](https://ai.google.dev/gemma?utm_source=chatgpt.com)
 
-[マイクロソフト最新AIモデル「Phi-4」シリーズ徹底解説：マルチモーダルとミニの技術的特徴と活用シーン](https://images.openai.com/static-rsc-4/7d0XZBHJ65uEQ5JkaHxzKsfk7XhhOeyazPOoUJsvDCh9gsLe-oO_IFdpijzryNAfWkBkknysM9cEvpja8n1QceLeLYDrw-krJ-wJwiTcbL0JmiPlXvrEO1lh8F94NP8DM2kxhPB9EwjjKownAUEWK7AaheHX0UTAIrvwuCfseGA?purpose=inline)
+![マイクロソフト最新AIモデル「Phi-4」シリーズ徹底解説：マルチモーダルとミニの技術的特徴と活用シーン](https://images.openai.com/static-rsc-4/7d0XZBHJ65uEQ5JkaHxzKsfk7XhhOeyazPOoUJsvDCh9gsLe-oO_IFdpijzryNAfWkBkknysM9cEvpja8n1QceLeLYDrw-krJ-wJwiTcbL0JmiPlXvrEO1lh8F94NP8DM2kxhPB9EwjjKownAUEWK7AaheHX0UTAIrvwuCfseGA?purpose=inline "100")
 
 **5. Phi – Microsoft**
 
@@ -632,7 +682,7 @@ Small language models designed for efficient inference and specialized tasks.
 
 [Official website](https://azure.microsoft.com/en-us/products/phi?utm_source=chatgpt.com)
 
-[DeepSeek AI - Guidance for Safe Use | Staff Gateway](https://images.openai.com/static-rsc-4/PmzUdcH1NRFQS50s3q_fRh5sUveTYu38a_vH3GnMZqyv_smXqhc8oko6w8F58qMAMpcN9y1YI2K9cn3b_okSuxjvBMZt0qB_yaB8BqaW0zjQFO1X6XqfBJtaMDd_VDY4UCan8HX7632smW3YTRMI0tDL9sB-dPK3JVJzPrlMKqg?purpose=inline)
+![DeepSeek AI - Guidance for Safe Use | Staff Gateway](https://images.openai.com/static-rsc-4/PmzUdcH1NRFQS50s3q_fRh5sUveTYu38a_vH3GnMZqyv_smXqhc8oko6w8F58qMAMpcN9y1YI2K9cn3b_okSuxjvBMZt0qB_yaB8BqaW0zjQFO1X6XqfBJtaMDd_VDY4UCan8HX7632smW3YTRMI0tDL9sB-dPK3JVJzPrlMKqg?purpose=inline "100")
 
 **6. DeepSeek – DeepSeek**
 
@@ -640,7 +690,7 @@ Models focused on reasoning, coding and general-purpose tasks.
 
 [Official website](https://www.deepseek.com/?utm_source=chatgpt.com)
 
-[Codeless Factory | Slimme processen. Minder handwerk. Meer groei.](https://images.openai.com/static-rsc-4/hD-YRYka-d9Bao7jPhjOanF-UZPqimUAUhFjY9Bk62oXLufhvgFxOuqU0kF1bm1qABwpJUm2QjCiFViDvAeKPuVuljnu7euHrz7beyTfbvzkpHAK7995X8Rcjs7P1YtIOvjs05Xxcmf6rbi5oGoHgHd2DzVyh0czhjcdO7DaL8A?purpose=inline)
+![Codeless Factory | Slimme processen. Minder handwerk. Meer groei.](https://images.openai.com/static-rsc-4/hD-YRYka-d9Bao7jPhjOanF-UZPqimUAUhFjY9Bk62oXLufhvgFxOuqU0kF1bm1qABwpJUm2QjCiFViDvAeKPuVuljnu7euHrz7beyTfbvzkpHAK7995X8Rcjs7P1YtIOvjs05Xxcmf6rbi5oGoHgHd2DzVyh0czhjcdO7DaL8A?purpose=inline "100")
 
 **7. GPT-OSS – OpenAI**
 
@@ -677,13 +727,8 @@ Examples:
 - Gemini
 - Grok
 
-[32 Chatbot UI Examples from Product Designers](https://images.openai.com/static-rsc-4/s_yePbjN9tPY5MaRiPMmu29vWpmDC9g-SotRtDx65hDmBKsOi3q5IpqxxHO0JMBUJTdiKDF17uVC7UTouQfaEih9XgLgMZbAVEbvEh2Kn4fDPGBOWxXAg-mrHbYLeNtwKv39GP98PAhOPIVK_y-81Ny7UMORC3t_gZtPzNt1AM8?purpose=inline)
+![32 Chatbot UI Examples from Product Designers](https://images.openai.com/static-rsc-4/s_yePbjN9tPY5MaRiPMmu29vWpmDC9g-SotRtDx65hDmBKsOi3q5IpqxxHO0JMBUJTdiKDF17uVC7UTouQfaEih9XgLgMZbAVEbvEh2Kn4fDPGBOWxXAg-mrHbYLeNtwKv39GP98PAhOPIVK_y-81Ny7UMORC3t_gZtPzNt1AM8?purpose=inline "600")
 
-[Google AI Overviews Generate Tens of Millions of False Answers Hourly - The Future Herald](https://images.openai.com/static-rsc-4/cvVzJJBAVrRW7UQ-wEmRfWCXV4i07Kq8ugG_iy51GIgGnOtnA2CZQYHmUgDJJW2j0KhC0wzWeW7Z_2DR5LtPsrahuTQcZ6wyJFV99xCp-5V2bDLGCN8fp-gbL_q406YiAXE2Io4Tit3WTka0_nqyB8Dra4tBrm0oaPKouNi-RBw?purpose=inline)
-
-[How to use preset styles in a chat in Claude.ai - Guideflow Tutorials](https://images.openai.com/static-rsc-4/-M9Fln8eAvJV_6aa1TWqzxLMk4XE8goNKukU7QXRICOpLdJjb-86cA--9R4XrjdaEOroXODyYbf84Hluu4r3kWrfQzvMC5buXd76STOizsAPOqliPu8gc9TI6sGEsmwZsj7uig1r8V80cFqJh8O5coGDaRb7MTqePJTgEFetsrY?purpose=inline)
-
-8
 
 **Advantages:**
 
@@ -719,8 +764,17 @@ You communicate directly with the model provider.
 
 Example:
 
-```
-from openai import OpenAIclient = OpenAI()response = client.responses.create(    model="YOUR_SUPPORTED_OPENAI_MODEL",    input="Explain artificial intelligence")print(response.output_text)
+```python
+from openai import OpenAI
+
+client = OpenAI()
+
+response = client.responses.create(
+    model="YOUR_SUPPORTED_OPENAI_MODEL",
+    input="Explain artificial intelligence",
+)
+
+print(response.output_text)
 ```
 
 #### **B. Frameworks like LangChain**
@@ -729,8 +783,18 @@ Instead of implementing provider-specific integrations and workflows yourself, y
 
 Example:
 
-```
-from langchain_openai import ChatOpenAIllm = ChatOpenAI(    model="YOUR_SUPPORTED_MODEL")response = llm.invoke(    "Explain artificial intelligence")print(response.content)
+```python
+from langchain_openai import ChatOpenAI
+
+llm = ChatOpenAI(
+    model="YOUR_SUPPORTED_MODEL",
+)
+
+response = llm.invoke(
+    "Explain artificial intelligence",
+)
+
+print(response.content)
 ```
 
 LangChain can help you switch between providers, integrate retrievers and build agent workflows.
@@ -739,7 +803,7 @@ LangChain can help you switch between providers, integrate retrievers and build 
 
 These services provide infrastructure to deploy, access, manage and scale AI models.
 
-[Enabling AWS Glue Data Quality. In today’s data-driven world… | by Arun Kumar Nagaraj | Medium](https://images.openai.com/static-rsc-4/N8K75h0wAzX3WvXGurcyky_B7bYa7MeBhK5L0prvasTy88EeHydqeWTcLXUzpHS1qlvNHIvmvs9G-qxrUTk8NW4i5-3qLWwWi4vFt6cGTwU3KVDrubANHGbCq_DryCmBvXHTj0oSMhfnNJ3nCmQKOrr_GtdWP2Kc0kmC7j4TQQQ?purpose=inline)
+![Enabling AWS Glue Data Quality. In today’s data-driven world… | by Arun Kumar Nagaraj | Medium](https://images.openai.com/static-rsc-4/N8K75h0wAzX3WvXGurcyky_B7bYa7MeBhK5L0prvasTy88EeHydqeWTcLXUzpHS1qlvNHIvmvs9G-qxrUTk8NW4i5-3qLWwWi4vFt6cGTwU3KVDrubANHGbCq_DryCmBvXHTj0oSMhfnNJ3nCmQKOrr_GtdWP2Kc0kmC7j4TQQQ?purpose=inline "100")
 
 **Amazon Bedrock**
 
@@ -747,7 +811,7 @@ Access supported foundation models through AWS-managed infrastructure.
 
 [Official website](https://aws.amazon.com/bedrock/?utm_source=chatgpt.com)
 
-[Leading Trainers of Prompt Design in Vertex AI Course| Expert Training Program in Prompt Design in Vertex AI | SpringPeople](https://images.openai.com/static-rsc-4/sHRgV85Az6GzCrR9pDqxKEP7bLyppjRnY3dKPe9fqg7CBktK8YHmvh5TVULs-8vrsHDlkOS3iLBN2b40HyTU_mM1s5KoLVppofenVV3CDHPrlsIR-V2Gfl_QteBVbzNP4A_eJqnuhUONtwurFbkv_SUu6UW6YqWxiybZ0WRnkE8?purpose=inline)
+![Leading Trainers of Prompt Design in Vertex AI Course| Expert Training Program in Prompt Design in Vertex AI | SpringPeople](https://images.openai.com/static-rsc-4/sHRgV85Az6GzCrR9pDqxKEP7bLyppjRnY3dKPe9fqg7CBktK8YHmvh5TVULs-8vrsHDlkOS3iLBN2b40HyTU_mM1s5KoLVppofenVV3CDHPrlsIR-V2Gfl_QteBVbzNP4A_eJqnuhUONtwurFbkv_SUu6UW6YqWxiybZ0WRnkE8?purpose=inline "100")
 
 **Google Vertex AI**
 
@@ -755,7 +819,7 @@ Build, deploy and manage machine learning and generative AI applications on Goog
 
 [Official website](https://cloud.google.com/vertex-ai?utm_source=chatgpt.com)
 
-[Microsoft Foundry documentation | Microsoft Learn](https://images.openai.com/static-rsc-4/6E8AhURm47T6kajY8MBwMRvpii-aujKwvHqO9T2AiLlyWWr29bZwCwcjsHLbjN-t2wNuKD2Gjjfk-uGveylGKGPoZe_P7tj7BaIxFCk9p_pPXcroZ4XHyRLfTIG6UdMC4TOaRK8E2hfwlke--VZ8J8Y0PbdsmV9N8eydQMCB2q8?purpose=inline)
+![Microsoft Foundry documentation | Microsoft Learn](https://images.openai.com/static-rsc-4/6E8AhURm47T6kajY8MBwMRvpii-aujKwvHqO9T2AiLlyWWr29bZwCwcjsHLbjN-t2wNuKD2Gjjfk-uGveylGKGPoZe_P7tj7BaIxFCk9p_pPXcroZ4XHyRLfTIG6UdMC4TOaRK8E2hfwlke--VZ8J8Y0PbdsmV9N8eydQMCB2q8?purpose=inline "100")
 
 **Azure AI Foundry**
 
@@ -775,13 +839,25 @@ Two important tools:
 
 A Python library for loading and running pretrained models.
 
-```
-from transformers import pipelinegenerator = pipeline(    "text-generation",    model="distilgpt2")result = generator(    "The future of AI is",    max_new_tokens=50)print(result)
+```python
+from transformers import pipeline
+
+generator = pipeline(
+    "text-generation",
+    model="distilgpt2",
+)
+
+result = generator(
+    "The future of AI is",
+    max_new_tokens=50,
+)
+
+print(result)
 ```
 
 **B. Ollama**
 
-[library](https://images.openai.com/static-rsc-4/iC1pWAxAtGlF4Ppu29pYJyVUYAbL82h0-gEOW2HQi0zMl9OmzSvHrPi1eTJDH-AVbmsne3GGNBazLlCcbxkWQRLQOFsa4cFgyFS1jyYu5fe69eCBdVZE0k1UFHCLXSwVpZTS1U9emNxTbqerTeI9EEnS2WHR7fvgsEfo6fwCP3o?purpose=inline)
+![library](https://images.openai.com/static-rsc-4/iC1pWAxAtGlF4Ppu29pYJyVUYAbL82h0-gEOW2HQi0zMl9OmzSvHrPi1eTJDH-AVbmsne3GGNBazLlCcbxkWQRLQOFsa4cFgyFS1jyYu5fe69eCBdVZE0k1UFHCLXSwVpZTS1U9emNxTbqerTeI9EEnS2WHR7fvgsEfo6fwCP3o?purpose=inline "100")
 
 **Ollama**
 
@@ -793,7 +869,7 @@ Ollama simplifies downloading, running and managing local LLMs.
 
 Example commands:
 
-```
+```bash
 # Download and install Ollama from ollama.com first
 
 # Download a model
@@ -847,8 +923,42 @@ Both approaches ultimately send HTTP requests to the same API.
 
 Your example:
 
-```
-import requestsimport osfrom dotenv import load_dotenvload_dotenv(override=True)openai_api_key = os.getenv("OPENAI_API_KEY")url = "https://api.openai.com/v1/chat/completions"headers = {    "Authorization": f"Bearer {openai_api_key}",    "Content-Type": "application/json"}data = {    "model": "YOUR_SUPPORTED_MODEL",    "messages": [        {            "role": "user",            "content": "What is the capital of France?"        }    ]}response = requests.post(    url,    headers=headers,    json=data,    timeout=30)response.raise_for_status()print(    response.json()["choices"][0]["message"]["content"]
+```python
+import os
+import requests
+from dotenv import load_dotenv
+
+load_dotenv(override=True)
+
+openai_api_key = os.getenv("OPENAI_API_KEY")
+
+url = "https://api.openai.com/v1/chat/completions"
+
+headers = {
+    "Authorization": f"Bearer {openai_api_key}",
+    "Content-Type": "application/json",
+}
+
+data = {
+    "model": "YOUR_SUPPORTED_MODEL",
+    "messages": [
+        {
+            "role": "user",
+            "content": "What is the capital of France?",
+        }
+    ],
+}
+
+response = requests.post(
+    url,
+    headers=headers,
+    json=data,
+    timeout=30,
+)
+
+response.raise_for_status()
+
+print(response.json()["choices"][0]["message"]["content"])
 ```
 
 **How does this work?**
@@ -871,20 +981,40 @@ The modern approach is:
 
 **Installation:**
 
-```
+```bash
 pip install openai python-dotenv
 ```
 
 Create `.env`:
 
-```
+```dotenv
 OPENAI_API_KEY=your_api_key
 ```
 
 Python code:
 
-```
-import osfrom dotenv import load_dotenvfrom openai import OpenAIload_dotenv()client = OpenAI(    api_key=os.getenv("OPENAI_API_KEY"))response = client.chat.completions.create(    model="YOUR_SUPPORTED_MODEL",    messages=[        {            "role": "user",            "content": "What is the capital of France?"        }    ])print(response.choices[0].message.content)
+```python
+import os
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()
+
+client = OpenAI(
+    api_key=os.getenv("OPENAI_API_KEY"),
+)
+
+response = client.chat.completions.create(
+    model="YOUR_SUPPORTED_MODEL",
+    messages=[
+        {
+            "role": "user",
+            "content": "What is the capital of France?",
+        }
+    ],
+)
+
+print(response.choices[0].message.content)
 ```
 
 ### **5.3 Understanding the Difference**
@@ -911,7 +1041,7 @@ One important update to your notes:
 
 OpenAI recommends the Responses API for new projects. Chat Completions remains supported, but Responses provides newer capabilities for agentic workflows and multimodal applications.&#x20;
 
-[image](https://www.google.com/s2/favicons?domain=https://developers.openai.com\&sz=32)
+![image](https://www.google.com/s2/favicons?domain=https://developers.openai.com\&sz=32)
 
 OpenAI API+1
 
@@ -919,8 +1049,18 @@ OpenAI API+1
 
 Example:
 
-```
-from openai import OpenAIclient = OpenAI()response = client.responses.create(    model="YOUR_SUPPORTED_OPENAI_MODEL",    instructions="You are a helpful AI assistant.",    input="What is the capital of France?")print(response.output_text)
+```python
+from openai import OpenAI
+
+client = OpenAI()
+
+response = client.responses.create(
+    model="YOUR_SUPPORTED_OPENAI_MODEL",
+    instructions="You are a helpful AI assistant.",
+    input="What is the capital of France?",
+)
+
+print(response.output_text)
 ```
 
 Compare the response extraction:
@@ -938,20 +1078,34 @@ LangChain provides a higher-level abstraction for communicating with LLMs.
 
 Installation:
 
-```
+```bash
 pip install langchain langchain-openai python-dotenv
 ```
 
 `.env`:
 
-```
+```dotenv
 OPENAI_API_KEY=your_api_key
 ```
 
 Python:
 
-```
-from dotenv import load_dotenvfrom langchain_openai import ChatOpenAIload_dotenv()llm = ChatOpenAI(    model="YOUR_SUPPORTED_MODEL",    temperature=0.7)response = llm.invoke(    "Tell me a funny joke about programmers.")print(response.content)
+```python
+from dotenv import load_dotenv
+from langchain_openai import ChatOpenAI
+
+load_dotenv()
+
+llm = ChatOpenAI(
+    model="YOUR_SUPPORTED_MODEL",
+    temperature=0.7,
+)
+
+response = llm.invoke(
+    "Tell me a funny joke about programmers.",
+)
+
+print(response.content)
 ```
 
 ### **What happens internally?**
@@ -988,8 +1142,28 @@ This means you can use the OpenAI Python SDK to communicate with another provide
 
 ### **7.1 OpenAI Model**
 
-```
-from openai import OpenAIimport osfrom dotenv import load_dotenvload_dotenv()client = OpenAI(    api_key=os.getenv("OPENAI_API_KEY"))response = client.chat.completions.create(    model="YOUR_SUPPORTED_OPENAI_MODEL",    messages=[        {            "role": "user",            "content": "What is the capital of France?"        }    ])print(response.choices[0].message.content)
+```python
+import os
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()
+
+client = OpenAI(
+    api_key=os.getenv("OPENAI_API_KEY"),
+)
+
+response = client.chat.completions.create(
+    model="YOUR_SUPPORTED_OPENAI_MODEL",
+    messages=[
+        {
+            "role": "user",
+            "content": "What is the capital of France?",
+        }
+    ],
+)
+
+print(response.choices[0].message.content)
 ```
 
 ### **7.2 Google Gemini Using the OpenAI Library**
@@ -1000,22 +1174,46 @@ Documentation: [Gemini OpenAI compatibility guide](https://ai.google.dev/gemini-
 
 `.env`:
 
-```
+```dotenv
 GOOGLE_API_KEY=your_google_api_key
 ```
 
 Python:
 
-```
-from openai import OpenAIimport osfrom dotenv import load_dotenvload_dotenv()gemini = OpenAI(    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",    api_key=os.getenv("GOOGLE_API_KEY"))response = gemini.chat.completions.create(    model="YOUR_SUPPORTED_GEMINI_MODEL",    messages=[        {            "role": "user",            "content": "What is the capital of France?"        }    ])print(response.choices[0].message.content)
+```python
+import os
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()
+
+gemini = OpenAI(
+    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+    api_key=os.getenv("GOOGLE_API_KEY"),
+)
+
+response = gemini.chat.completions.create(
+    model="YOUR_SUPPORTED_GEMINI_MODEL",
+    messages=[
+        {
+            "role": "user",
+            "content": "What is the capital of France?",
+        }
+    ],
+)
+
+print(response.choices[0].message.content)
 ```
 
 ### **7.3 Understanding&#x20;**`base_url`
 
 This is the most important part:
 
-```
-gemini = OpenAI(    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",    api_key=os.getenv("GOOGLE_API_KEY"))
+```python
+gemini = OpenAI(
+    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+    api_key=os.getenv("GOOGLE_API_KEY"),
+)
 ```
 
 Normally, the OpenAI SDK sends requests to OpenAI's API.
@@ -1042,8 +1240,15 @@ Imagine you are building an AI application and want to compare multiple models.
 
 You can create separate clients:
 
-```
-openai_client = OpenAI(    api_key=os.getenv("OPENAI_API_KEY"))gemini_client = OpenAI(    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",    api_key=os.getenv("GOOGLE_API_KEY"))
+```python
+openai_client = OpenAI(
+    api_key=os.getenv("OPENAI_API_KEY"),
+)
+
+gemini_client = OpenAI(
+    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+    api_key=os.getenv("GOOGLE_API_KEY"),
+)
 ```
 
 Now you can call both providers using similar Python code.
@@ -1086,7 +1291,7 @@ Llama / Qwen / Gemma / GPT-OSS
 4. Open your terminal.
 5. Verify the installation.
 
-```
+```bash
 ollama --version
 ```
 
@@ -1094,13 +1299,13 @@ ollama --version
 
 For example:
 
-```
+```bash
 ollama pull llama3.2
 ```
 
 Run it:
 
-```
+```bash
 ollama run llama3.2
 ```
 
@@ -1108,7 +1313,7 @@ You can now chat with your local model.
 
 Other models you can explore:
 
-```
+```bash
 ollama pull qwen2.5:3b
 ollama pull gemma3:4b
 ollama pull gpt-oss:20b
@@ -1120,25 +1325,36 @@ These are example model tags; availability and hardware requirements vary.
 
 Install the Python SDK:
 
-```
+```bash
 pip install openai
 ```
 
 Python code:
 
-```
-from openai import OpenAIclient = OpenAI(    base_url="http://localhost:11434/v1/",    api_key="ollama")response = client.chat.completions.create(    model="llama3.2",    messages=[        {            "role": "user",            "content": "Explain artificial intelligence in simple words."        }    ])print(response.choices[0].message.content)
+```python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="http://localhost:11434/v1/",
+    api_key="ollama",
+)
+
+response = client.chat.completions.create(
+    model="llama3.2",
+    messages=[
+        {
+            "role": "user",
+            "content": "Explain artificial intelligence in simple words.",
+        }
+    ],
+)
+
+print(response.choices[0].message.content)
 ```
 
 Why is the API key `"ollama"`?
 
 The OpenAI SDK expects an API key value. Ollama's local OpenAI-compatible endpoint does not require actual API authentication, so this is a placeholder value and is ignored by the local server.
-
-Ollama documents this compatibility mechanism officially.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
-
-GitHub+1
 
 
 
@@ -1175,7 +1391,7 @@ This assignment will help you combine LLM integration, prompt engineering, API c
 
 Build an application that generates a joke using an LLM and reads that joke aloud.
 
-[Why I Tell So Many Dumb Jokes at Work](https://images.openai.com/static-rsc-4/vKjv3I3j-NY8p6-P7Xw9W2VxSRMx03FSelViMQ9YBkNDPhRWLtOcT2-AhaGUmOpuwnq9nO8_wErp-20ySnvucBuQHs8i4hsClR8YrOs4jg39kw0PDDe9lr1iCJJqjmrrOF5pYyD8wCJhbGZUDSQaWBRdcckpp-sKVVrtk_yUkMs?purpose=inline)
+![Why I Tell So Many Dumb Jokes at Work](https://images.openai.com/static-rsc-4/vKjv3I3j-NY8p6-P7Xw9W2VxSRMx03FSelViMQ9YBkNDPhRWLtOcT2-AhaGUmOpuwnq9nO8_wErp-20ySnvucBuQHs8i4hsClR8YrOs4jg39kw0PDDe9lr1iCJJqjmrrOF5pYyD8wCJhbGZUDSQaWBRdcckpp-sKVVrtk_yUkMs?purpose=inline "600")
 
 [linkedin.com](https://www.linkedin.com/pulse/why-i-tell-so-many-dumb-jokes-work-chris-brogan-kzb1c?utm_source=chatgpt.com)
 
@@ -1213,25 +1429,68 @@ Play the generated joke
 
 Install dependencies:
 
-```
+```bash
 pip install openai python-dotenv pyttsx3
 ```
 
 Create `.env`:
 
-```
+```dotenv
 OPENAI_API_KEY=your_api_key
 ```
 
 Create `cloud_joke_teller.py`:
 
-```
-import osimport pyttsx3from dotenv import load_dotenvfrom openai import OpenAIload_dotenv()# Initialize LLMclient = OpenAI(    api_key=os.getenv("OPENAI_API_KEY"))# Initialize TTSengine = pyttsx3.init()def generate_joke(topic):    response = client.chat.completions.create(        model="YOUR_SUPPORTED_MODEL",        messages=[            {                "role": "system",                "content": "You are a funny comedian. Generate short, clean and original jokes."            },            {                "role": "user",                "content": f"Tell me a funny joke about {topic}."            }        ]    )    return response.choices[0].message.contentdef speak(text):    engine.say(text)    engine.runAndWait()def main():    topic = input("Enter joke topic: ")    joke = generate_joke(topic)    print("\nGenerated Joke:")    print(joke)    speak(joke)if __name__ == "__main__":    main()
+```python
+import os
+import pyttsx3
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()
+
+# Initialize LLM
+client = OpenAI(
+    api_key=os.getenv("OPENAI_API_KEY"),
+)
+
+# Initialize TTS
+engine = pyttsx3.init()
+
+def generate_joke(topic):
+    response = client.chat.completions.create(
+        model="YOUR_SUPPORTED_MODEL",
+        messages=[
+            {
+                "role": "system",
+                "content": "You are a funny comedian. Generate short, clean and original jokes.",
+            },
+            {
+                "role": "user",
+                "content": f"Tell me a funny joke about {topic}.",
+            },
+        ],
+    )
+    return response.choices[0].message.content
+
+def speak(text):
+    engine.say(text)
+    engine.runAndWait()
+
+def main():
+    topic = input("Enter joke topic: ")
+    joke = generate_joke(topic)
+    print("\nGenerated Joke:")
+    print(joke)
+    speak(joke)
+
+if __name__ == "__main__":
+    main()
 ```
 
 Expected output:
 
-```
+```text
 Enter joke topic: Programming
 
 Generated Joke:
@@ -1257,20 +1516,49 @@ Now replace the cloud LLM with Ollama.
 
 Install dependencies:
 
-```
+```bash
 pip install openai pyttsx3
 ```
 
 Download your model:
 
-```
+```bash
 ollama pull llama3.2
 ```
 
 Create `local_joke_teller.py`:
 
-```
-import pyttsx3from openai import OpenAI# Connect to local Ollamaclient = OpenAI(    base_url="http://localhost:11434/v1/",    api_key="ollama")# Initialize TTSengine = pyttsx3.init()def generate_joke(topic):    response = client.chat.completions.create(        model="llama3.2",        messages=[            {                "role": "system",                "content": "You are a funny comedian. Generate short, clean and original jokes."            },            {                "role": "user",                "content": f"Tell me a funny joke about {topic}."            }        ]    )    return response.choices[0].message.contentdef speak(text):    engine.say(text)
+```python
+import pyttsx3
+from openai import OpenAI
+
+# Connect to local Ollama
+client = OpenAI(
+    base_url="http://localhost:11434/v1/",
+    api_key="ollama",
+)
+
+# Initialize TTS
+engine = pyttsx3.init()
+
+def generate_joke(topic):
+    response = client.chat.completions.create(
+        model="llama3.2",
+        messages=[
+            {
+                "role": "system",
+                "content": "You are a funny comedian. Generate short, clean and original jokes.",
+            },
+            {
+                "role": "user",
+                "content": f"Tell me a funny joke about {topic}.",
+            },
+        ],
+    )
+    return response.choices[0].message.content
+
+def speak(text):
+    engine.say(text)
 ```
 
 ### **9.4 Compare Both Implementations**
@@ -1288,40 +1576,6 @@ import pyttsx3from openai import OpenAI# Connect to local Ollamaclient = OpenAI(
 Note: `pyttsx3` uses the speech engines available on your operating system. Its voice quality and language support depend on installed system voices.
 
 For a more advanced version, integrate a cloud neural TTS service. OpenAI's existing Speech API supports speech generation, but its `gpt-4o-mini-tts` model is scheduled for shutdown on January 6, 2027; check the current migration guidance before using it in a new long-lived application.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://developers.openai.com\&sz=32)
-
-OpenAI API+1
-
-
-
-### **9.5 Assignment Evaluation Checklist**
-
-**Assignment progress**
-
-0/10 completed
-
-Install Ollama and download a local model.
-
-Generate jokes using an OpenAI or Gemini API.
-
-Generate jokes using Ollama.
-
-Integrate text-to-speech.
-
-Allow users to enter different joke topics.
-
-Handle empty inputs and API errors.
-
-Compare cloud and local response times.
-
-Save generated jokes in a text file.
-
-Build a simple Gradio interface.
-
-Add a dropdown to select different models.
-
-Reset checklist
 
 ## **10. Important Concepts to Remember**
 
@@ -1390,117 +1644,3 @@ Complete both Joke Teller implementations. Don't just copy the code; understand 
 6. **Move to advanced LLM engineering**
 
    Embeddings, vector databases, RAG, fine-tuning, QLoRA and AI agents.
-
-## **12. Knowledge Check**
-
-Try answering these without looking at the notes.
-
-**LLM Fundamentals Quiz**
-
-0/10 answered
-
-**1. What is the main difference between RAG and fine-tuning?**
-
-RAG changes model weights
-
-RAG retrieves external information; fine-tuning updates model parameters
-
-Both are exactly the same
-
-Fine-tuning only retrieves PDFs
-
-**2. What does base_url do in the OpenAI SDK?**
-
-Changes the model weights
-
-Changes the API destination
-
-Changes the system prompt
-
-Downloads the model
-
-**3. Which tool helps run LLMs locally?**
-
-Gradio
-
-W&B
-
-Ollama
-
-LangChain
-
-**4. What is few-shot prompting?**
-
-Prompting without examples
-
-Prompting with multiple examples
-
-Training a model from scratch
-
-Running a model locally
-
-**5. What does TTS stand for?**
-
-Text Token System
-
-Transformer Training Setup
-
-Text-to-Speech
-
-Token-to-String
-
-**6. What is Hugging Face Transformers mainly used for?**
-
-Managing email
-
-Loading and using pretrained ML models
-
-Creating databases
-
-Monitoring server uptime
-
-**7. Which architecture is common in GPT-style generative LLMs?**
-
-Encoder-only
-
-Decoder-only Transformer
-
-CNN-only
-
-RNN-only
-
-**8. Why use an OpenAI SDK instead of raw requests?**
-
-It eliminates API costs
-
-It simplifies API communication and response handling
-
-It guarantees better model intelligence
-
-It makes every model open-source
-
-**9. What is an AI agent?**
-
-A static prompt
-
-A model with no external capabilities
-
-An LLM application that can use tools and execute actions
-
-A vector database
-
-**10. What is the main purpose of embeddings in RAG?**
-
-Convert information into numerical vectors for similarity retrieval
-
-Convert text into audio
-
-Compress an entire application
-
-Train a model from scratch
-
-Submit answers
-
-**My expectation:** By the end of this module, you should be able to explain how an LLM application works from the frontend request to model inference and final output, without depending on a framework to hide the underlying process.
-
-For your next lesson, we can study **Tokens, Tokenization, Embeddings, Context Windows and Transformer Attention** in the same detailed, practical note-taking format.
