@@ -26,7 +26,8 @@ INSERT INTO `cron_jobs` (`id`, `company_id`, `job_name`, `cron_url`, `cron_expre
 (NULL, <COMPANY_ID>, 'update_closing_bank_balance', 'cron/bank_balance/update_closing_balance', '22 1 * * *',  NULL, NULL, 'active', '0', '3', CURRENT_TIMESTAMP),
 (NULL, <COMPANY_ID>, 'lock_all_invoice', 'cron/lock_all_invoice/lock_all_invoice', '30 2 * * *',  NULL, NULL, 'active', '0', '3', CURRENT_TIMESTAMP),
 (NULL, <COMPANY_ID>, 'docket_report', 'cron/docket_report/send_docket_email', '5 9 * * *',  NULL, NULL, 'active', '0', '3', CURRENT_TIMESTAMP),
-(NULL, <COMPANY_ID>, 'sync_cron_tracking', 'cron/refresh_docket/sync_cron_tracking', '*/5 * * * *',  NULL, NULL, 'active', '0', '3', CURRENT_TIMESTAMP);
+(NULL, <COMPANY_ID>, 'sync_cron_tracking', 'cron/refresh_docket/sync_cron_tracking', '*/5 * * * *',  NULL, NULL, 'active', '0', '3', CURRENT_TIMESTAMP),
+(NULL, <COMPANY_ID>, 'process_awb_import_file', 'import_queue/process_csv_file', '*/1 * * * *',  NULL, NULL, 'active', '0', '3', CURRENT_TIMESTAMP);
 ```
 
 
